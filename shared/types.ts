@@ -1,0 +1,95 @@
+/**
+ * GroundTruth — shared type contract.
+ * This file is the single source of truth for the shapes exchanged between
+ * the agent server, the replay recorder, the eval harness, and the web UI.
+ */
+
+/* ---------------------------------- Tools --------------------------------- */
+
+export type ToolName =
+  | 'search_player'
+  | 'get_player_stats'
+  | 'get_career_stats'
+  | 'get_standings'
+  | 'get_league_leaders';
+
+export interface ToolCallRecord {
+  id: string;
+  name: ToolName;
+  input: Record<string, unknown>;
+  /** Raw (possibly trimmed) JSON payload returned by the MLB Stats API. */
+  result: unknown;
+  ms: number;
+}
+
+/* ------------------------------ Verification ------------------------------ */
+
+export type ClaimStatus = 'verified' | 'corrected' | 'unsupported';
+
+export interface VerifiedClaim {
+  /** The literal numeric/statistical claim as it appeared in the draft. */
+  claim: string;
+  status: ClaimStatus;
+  /** Where in the raw tool payloads the value was found (tool call id + json path-ish description). */
+  source: string | null;
+  /** Populated when status === 'corrected': what the number was changed to. */
+  correctedTo?: string;
+  note?: string;
+}
+
+export interface VerificationReport {
+  claims: VerifiedClaim[];
+  verifiedCount: number;
+  correctedCount: number;
+  unsupportedCount: number;
+}
+
+/* -------------------------------- Agent run ------------------------------- */
+
+/**
+ * Every stage of an agent run is an event. Live mode streams these over SSE;
+ * replay mode plays back a recorded array of them with `atMs` pacing.
+ */
+export type AgentEvent =
+  | { type: 'status'; label: string; atMs: number }
+  | { type: 'tool_call'; call: ToolCallRecord; atMs: number }
+  | { type: 'draft'; text: string; atMs: number }
+  | { type: 'verification'; report: VerificationReport; atMs: number }
+  | { type: 'final'; text: string; atMs: number }
+  | { type: 'error'; message: string; atMs: number };
+
+export interface ReplayRun {
+  id: string;
+  question: string;
+  /** ISO date the run was recorded against the live APIs. */
+  recordedAt: string;
+  model: string;
+  events: AgentEvent[];
+}
+
+/* ---------------------------------- Eval ---------------------------------- */
+
+export interface EvalQuestion {
+  id: string;
+  question: string;
+  /** Numbers that MUST appear (after normalization) in a correct answer. */
+  expectedNumbers: Array<{ label: string; value: number; tolerance?: number }>;
+}
+
+export interface EvalResult {
+  id: string;
+  question: string;
+  pass: boolean;
+  found: Array<{ label: string; expected: number; got: number | null; ok: boolean }>;
+  verification: VerificationReport | null;
+  ms: number;
+}
+
+export interface EvalSummary {
+  ranAt: string;
+  model: string;
+  total: number;
+  passed: number;
+  accuracy: number;
+  results: EvalResult[];
+}

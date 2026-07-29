@@ -1,0 +1,114 @@
+/* Method section */
+.method {
+  padding: var(--space-section) var(--space-gutter);
+  max-width: 72rem;
+  margin: 0 auto;
+}
+
+.method h2 {
+  font-size: var(--text-h2);
+  margin-bottom: 2.4rem;
+}
+
+.method-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 1px;
+  background: var(--color-line);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+
+.method-card {
+  background: var(--color-bg-raise);
+  padding: 1.8rem 1.6rem 2rem;
+  transition: background var(--duration-normal) ease;
+}
+
+.method-card:hover {
+  background: var(--color-surface);
+}
+
+.method-num {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--color-verified);
+  letter-spacing: 0.2em;
+}
+
+.method-card h3 {
+  font-size: 1.15rem;
+  margin: 0.7rem 0 0.6rem;
+}
+
+.method-card p {
+  margin: 0;
+  color: var(--color-text-dim);
+  font-size: 0.94rem;
+}
+
+/* Eval band */
+.evalband {
+  border-top: 1px solid var(--color-line);
+  border-bottom: 1px solid var(--color-line);
+  background:
+    radial-gradient(80% 120% at 50% 0%, rgba(45, 226, 138, 0.05), transparent 60%),
+    var(--color-bg-raise);
+}
+
+.evalband-inner {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: var(--space-section) var(--space-gutter);
+  text-align: center;
+}
+
+.evalband h2 {
+  font-size: var(--text-h2);
+}
+
+.evalband p {
+  color: var(--color-text-dim);
+  margin: 1.2rem 0 2rem;
+}
+
+.evalband code {
+  font-family: var(--font-mono);
+  color: var(--color-text);
+  font-size: 0.9em;
+}
+
+.evalband-link {
+  display: inline-block;
+  padding: 0.8rem 1.7rem;
+  text-decoration: none;
+}
+
+/* Footer */
+.footer {
+  padding: 3rem var(--space-gutter) 4rem;
+  text-align: center;
+  color: var(--color-text-faint);
+  font-size: 0.9rem;
+}
+
+.footer strong {
+  color: var(--color-text);
+}
+
+.footer-links {
+  display: flex;
+  justify-content: center;
+  gap: 1.6rem;
+  margin-top: 0.6rem;
+}
+
+.footer-links a {
+  color: var(--color-text-dim);
+  text-decoration: none;
+}
+
+.footer-links a:hover {
+  color: var(--color-verified);
+}

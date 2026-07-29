@@ -1,0 +1,4 @@
+node_modules/
+dist/
+eval/results.json
+.DS_Store

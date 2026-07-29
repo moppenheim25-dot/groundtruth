@@ -1,0 +1,43 @@
+:root {
+  /* Broadcast dark — deep charcoal with a blue cast, one electric signal accent */
+  --color-bg: #07090d;
+  --color-bg-raise: #0b0e14;
+  --color-surface: #10141c;
+  --color-surface-2: #161b26;
+  --color-line: #232a38;
+  --color-line-bright: #313a4d;
+
+  --color-text: #e8ecf3;
+  --color-text-dim: #93a0b4;
+  --color-text-faint: #5c6880;
+
+  /* Signal palette — semantic, not decorative */
+  --color-verified: #2de28a;      /* every checked number */
+  --color-verified-dim: rgba(45, 226, 138, 0.14);
+  --color-flag: #ffb224;          /* corrected claims */
+  --color-flag-dim: rgba(255, 178, 36, 0.14);
+  --color-killed: #ff5d5d;        /* unsupported claims, struck out */
+  --color-killed-dim: rgba(255, 93, 93, 0.12);
+  --color-accent: var(--color-verified);
+
+  --font-display: 'Anton', 'Arial Narrow', sans-serif;
+  --font-body: 'Archivo', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  --text-base: clamp(1rem, 0.94rem + 0.3vw, 1.125rem);
+  --text-hero: clamp(3.2rem, 1.2rem + 9vw, 9.5rem);
+  --text-h2: clamp(1.9rem, 1.2rem + 2.6vw, 3.4rem);
+  --text-label: 0.72rem;
+
+  --space-section: clamp(4.5rem, 3rem + 6vw, 11rem);
+  --space-gutter: clamp(1rem, 4vw, 3.5rem);
+
+  --duration-fast: 150ms;
+  --duration-normal: 320ms;
+  --duration-slow: 700ms;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-snap: cubic-bezier(0.6, 0, 0.2, 1);
+
+  --radius-card: 10px;
+  --radius-pill: 999px;
+}
