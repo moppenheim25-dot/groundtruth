@@ -40,6 +40,43 @@
   color: var(--color-verified);
 }
 
+/* Engine intro band */
+.engine-intro {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: var(--space-section) var(--space-gutter) 0;
+  text-align: center;
+}
+
+.engine-intro .label {
+  display: block;
+  margin-bottom: 1rem;
+}
+
+.engine-intro h2 {
+  font-size: var(--text-h2);
+  max-width: 24ch;
+  margin: 0 auto 1.2rem;
+}
+
+.engine-intro p {
+  color: var(--color-text-dim);
+  max-width: 44rem;
+  margin: 0 auto;
+  font-size: 1.05rem;
+}
+
+.engine-intro .v {
+  color: var(--color-verified);
+}
+.engine-intro .c {
+  color: var(--color-flag);
+}
+.engine-intro .k {
+  color: var(--color-killed);
+  text-decoration: line-through;
+}
+
 /* Method section */
 .method {
   padding: var(--space-section) var(--space-gutter);

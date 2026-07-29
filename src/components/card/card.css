@@ -1,0 +1,224 @@
+.card-scene {
+  --accent: var(--color-verified);
+  --accent-glow: rgba(45, 226, 138, 0.4);
+  perspective: 1300px;
+  width: clamp(15rem, 78vw, 20rem);
+  aspect-ratio: 5 / 7;
+}
+
+.card-scene[data-sport='nba'] {
+  --accent: #f0883c;
+  --accent-glow: rgba(240, 136, 60, 0.42);
+}
+.card-scene[data-sport='nfl'] {
+  --accent: #c98a52;
+  --accent-glow: rgba(201, 138, 82, 0.4);
+}
+.card-scene[data-sport='mlb'] {
+  --accent: #e0524f;
+  --accent-glow: rgba(224, 82, 79, 0.42);
+}
+
+.card-tilt {
+  width: 100%;
+  height: 100%;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.5s var(--ease-out-expo);
+  transform-style: preserve-3d;
+}
+
+.card-flip {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.7s var(--ease-out-expo);
+}
+
+.card-flip.flipped,
+.card-scene.hoverflip:hover .card-flip {
+  transform: rotateY(180deg);
+}
+
+.card-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: 1.2rem;
+  border: 1px solid var(--color-line-bright);
+  background:
+    radial-gradient(120% 80% at 50% -10%, color-mix(in oklab, var(--accent) 22%, transparent), transparent 55%),
+    linear-gradient(165deg, #12161f 0%, #0a0d13 60%, #070a0f 100%);
+  box-shadow:
+    0 24px 60px -20px rgba(0, 0, 0, 0.8),
+    0 0 60px -30px var(--accent-glow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.card-back {
+  transform: rotateY(180deg);
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+/* holographic foil + glare, positioned by the pointer via --mx/--my */
+.card-holo {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    115deg,
+    transparent 18%,
+    rgba(255, 60, 160, 0.28),
+    rgba(90, 200, 255, 0.28),
+    rgba(120, 255, 170, 0.28),
+    rgba(255, 210, 90, 0.24),
+    transparent 82%
+  );
+  background-size: 220% 220%;
+  background-position: var(--mx, 50%) var(--my, 50%);
+  mix-blend-mode: color-dodge;
+  opacity: 0.42;
+  transition: background-position 0.12s ease-out;
+  pointer-events: none;
+}
+
+.card-glare {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.32),
+    transparent 42%
+  );
+  mix-blend-mode: soft-light;
+  opacity: 0.75;
+  transition: background 0.12s ease-out;
+  pointer-events: none;
+}
+
+/* front face content */
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  z-index: 1;
+}
+
+.card-sport {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+}
+
+.card-season {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--color-text-dim);
+}
+
+.card-qmark {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 13rem;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.035);
+  pointer-events: none;
+}
+
+.card-stats {
+  position: relative;
+  z-index: 1;
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.5rem 0.9rem;
+}
+
+.card-stat {
+  display: flex;
+  flex-direction: column;
+}
+
+.card-stat-value {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 1rem + 2.4vw, 2.1rem);
+  line-height: 1;
+  color: var(--color-text);
+}
+
+.card-stat-label {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.16em;
+  color: var(--color-text-faint);
+  margin-top: 0.15rem;
+}
+
+.card-foot {
+  position: relative;
+  z-index: 1;
+  margin-top: 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-text-faint);
+}
+
+/* back face content */
+.card-back-inner {
+  position: relative;
+  z-index: 1;
+}
+
+.card-jersey {
+  font-family: var(--font-display);
+  font-size: 3rem;
+  color: var(--accent);
+  line-height: 1;
+}
+
+.card-name {
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 1rem + 3vw, 2.3rem);
+  margin: 0.4rem 0 0.6rem;
+  color: var(--color-text);
+}
+
+.card-meta {
+  margin: 0;
+  color: var(--color-text-dim);
+  font-size: 0.95rem;
+}
+
+.card-season-back {
+  margin: 0.6rem 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  color: var(--color-text-faint);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-tilt,
+  .card-flip {
+    transition-duration: 1ms;
+  }
+  .card-holo {
+    opacity: 0.28;
+  }
+}

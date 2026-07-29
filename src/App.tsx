@@ -65,6 +65,20 @@ function LandingPage() {
     <>
       <Hero />
       <main>
+        <section id="engine" className="engine-intro" aria-label="The engine behind the game">
+          <span className="label">The engine</span>
+          <h2>
+            The game is fun. The reason to trust it is the AI underneath.
+          </h2>
+          <p>
+            Every stat line in StatLine is fetched from a real sports API and checked before it
+            ships. The same verification loop powers a live baseball agent: ask it anything, and it
+            answers only from source data — marking every number{' '}
+            <strong className="v">verified</strong>, <strong className="c">corrected</strong>, or{' '}
+            <strong className="k">struck out</strong>. That's the engineering the game is built on.
+          </p>
+        </section>
+
         <AgentConsole />
 
         <section id="method" className="method" aria-label="How GroundTruth works">

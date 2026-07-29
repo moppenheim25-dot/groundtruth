@@ -2,6 +2,7 @@
   padding: var(--space-section) var(--space-gutter);
   max-width: 72rem;
   margin: 0 auto;
+  position: relative;
 }
 
 .game-head h2 {
@@ -18,40 +19,186 @@
   color: var(--color-verified);
 }
 
-/* mode + difficulty pickers */
-.game-modes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 1.8rem;
-}
-
-.game-mode {
-  padding: 0.5rem 1.1rem;
-  border-radius: var(--radius-pill);
+/* -------------------------------- HUD ------------------------------------- */
+.hud {
+  margin: 1.8rem 0 1.4rem;
+  padding: 1.1rem 1.3rem;
   border: 1px solid var(--color-line);
-  color: var(--color-text-dim);
-  font-size: 0.88rem;
-  transition:
-    color var(--duration-fast) ease,
-    border-color var(--duration-fast) ease;
+  border-radius: var(--radius-card);
+  background: var(--color-bg-raise);
 }
 
-.game-mode:hover {
+.hud-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.hud-tier {
+  display: flex;
+  align-items: baseline;
+  gap: 0.7rem;
+}
+
+.hud-tier-name {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  letter-spacing: 0.03em;
+  color: var(--color-verified);
+}
+
+.hud-points {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--color-text-dim);
+}
+
+.hud-streak {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--color-text-dim);
+}
+
+.hud-flame {
+  filter: grayscale(1) opacity(0.4);
+}
+.hud-flame.lit {
+  filter: none;
+  animation: pulseDot 2s ease-in-out infinite;
+}
+
+.hud-streak-n {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
   color: var(--color-text);
 }
 
+.hud-bar {
+  margin-top: 0.9rem;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-2);
+  overflow: hidden;
+}
+
+.hud-bar-fill {
+  display: block;
+  height: 100%;
+  width: 100%;
+  transform-origin: left;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--color-verified), #7ef0b6);
+  transition: transform var(--duration-slow) var(--ease-out-expo);
+}
+
+.hud-next {
+  margin: 0.5rem 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--color-text-faint);
+}
+
+.hud-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.9rem;
+}
+
+.hud-badge {
+  width: 2rem;
+  height: 2rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+  font-size: 1rem;
+  filter: grayscale(1) opacity(0.35);
+  transition:
+    filter var(--duration-normal) ease,
+    transform var(--duration-fast) var(--ease-snap);
+}
+
+.hud-badge.on {
+  filter: none;
+  border-color: rgba(45, 226, 138, 0.4);
+  background: var(--color-verified-dim);
+}
+
+.hud-badge.on:hover {
+  transform: translateY(-2px) scale(1.05);
+}
+
+/* ------------------------------ mode pickers ------------------------------ */
+.game-modes {
+  display: inline-flex;
+  gap: 0.3rem;
+  padding: 0.3rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-raise);
+  margin-bottom: 1rem;
+}
+
+.game-mode {
+  padding: 0.45rem 1.4rem;
+  border-radius: var(--radius-pill);
+  color: var(--color-text-dim);
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  transition: color var(--duration-fast) ease;
+}
+
 .game-mode.on {
+  background: var(--color-verified);
+  color: #04120a;
+}
+
+.game-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.7rem;
+}
+
+.game-chip-btn {
+  padding: 0.45rem 1rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-line);
+  color: var(--color-text-dim);
+  font-size: 0.85rem;
+  transition: all var(--duration-fast) ease;
+}
+
+.game-chip-btn:hover {
+  color: var(--color-text);
+}
+
+.game-chip-btn.on {
   border-color: var(--color-verified);
   color: var(--color-verified);
   background: var(--color-verified-dim);
 }
 
+.game-chip-btn.timed.on {
+  border-color: var(--color-flag);
+  color: var(--color-flag);
+  background: var(--color-flag-dim);
+}
+
 .game-difficulties {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  grid-template-columns: repeat(3, 1fr);
   gap: 0.6rem;
-  margin-top: 0.8rem;
+  margin-bottom: 1.6rem;
 }
 
 .game-diff {
@@ -63,23 +210,20 @@
   border-radius: 10px;
   border: 1px solid var(--color-line);
   text-align: left;
-  transition:
-    border-color var(--duration-fast) ease,
-    background var(--duration-fast) ease;
+  transition: all var(--duration-fast) ease;
 }
 
 .game-diff-label {
   font-family: var(--font-display);
-  font-size: 1.05rem;
+  font-size: 1rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
 .game-diff-blurb {
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   color: var(--color-text-faint);
-  letter-spacing: 0.06em;
 }
 
 .game-diff.easy.on {
@@ -95,94 +239,72 @@
   background: var(--color-killed-dim);
 }
 
-.game-topline {
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-bottom: 1.6rem;
-}
-
-.game-topline .label {
-  margin: 0;
-}
-
-.game-grade {
-  display: inline-block;
-  font-family: var(--font-display);
-  font-size: 1.6rem;
-  line-height: 1;
-  margin-right: 0.5rem;
-  vertical-align: middle;
-}
-
-.game-grade.won {
-  color: var(--color-verified);
-}
-.game-grade.lost {
-  color: var(--color-killed);
-}
-
-.game-earned {
-  color: var(--color-verified);
-  font-style: normal;
-  font-weight: 600;
-  margin-left: 0.4rem;
-}
-
-.game-board {
-  margin-top: 2.2rem;
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-card);
-  background:
-    radial-gradient(90% 100% at 50% 0%, rgba(45, 226, 138, 0.05), transparent 55%),
-    var(--color-bg-raise);
-  padding: clamp(1.4rem, 4vw, 2.6rem);
-}
-
-.game-season {
-  text-align: center;
-  display: block;
-  margin-bottom: 1.6rem;
-}
-
-/* scoreboard */
-.game-line {
+/* ------------------------------- play area -------------------------------- */
+.game-play {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
-  gap: 0.8rem;
+  grid-template-columns: auto 1fr;
+  gap: clamp(1.5rem, 4vw, 3rem);
+  align-items: start;
+  margin-top: 0.5rem;
 }
 
-.game-cell {
+.game-card-col {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.3rem;
-  padding: 1.1rem 0.5rem 0.9rem;
-  border: 1px solid var(--color-line);
-  border-radius: 10px;
-  background: var(--color-surface);
+  gap: 1rem;
 }
 
-.game-cell-value {
+.game-timer {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.game-timer-n {
   font-family: var(--font-display);
-  font-size: clamp(1.9rem, 1.2rem + 2.6vw, 3rem);
-  line-height: 1;
-  color: var(--color-text);
-  text-shadow: 0 0 40px rgba(45, 226, 138, 0.18);
+  font-size: 1.2rem;
+  color: var(--color-flag);
+  min-width: 2.6rem;
 }
 
-.game-cell-label {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.22em;
-  color: var(--color-text-faint);
+.game-timer.low .game-timer-n {
+  color: var(--color-killed);
 }
 
-/* hints */
+.game-timer-bar {
+  flex: 1;
+  height: 5px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-2);
+  overflow: hidden;
+}
+
+.game-timer-bar span {
+  display: block;
+  height: 100%;
+  width: 100%;
+  transform-origin: left;
+  background: var(--color-flag);
+  transition: transform 1s linear;
+}
+
+.game-timer.low .game-timer-bar span {
+  background: var(--color-killed);
+}
+
+.game-panel {
+  min-width: 0;
+}
+
+.game-worth {
+  margin: 0 0 1rem;
+}
+
 .game-hints {
   list-style: none;
-  margin: 1.4rem 0 0;
+  margin: 0 0 1rem;
   padding: 0;
   display: flex;
   flex-direction: column;
@@ -200,16 +322,15 @@
 
 .game-hint-tag {
   font-family: var(--font-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.18em;
+  font-size: 0.66rem;
+  letter-spacing: 0.16em;
   color: var(--color-flag);
   margin-right: 0.5rem;
 }
 
-/* guesses */
 .game-guesses {
   list-style: none;
-  margin: 1.2rem 0 0;
+  margin: 0 0 1rem;
   padding: 0;
   display: flex;
   flex-wrap: wrap;
@@ -234,11 +355,9 @@
   color: var(--color-verified);
 }
 
-/* input */
 .game-form {
   display: flex;
   gap: 0.7rem;
-  margin-top: 1.6rem;
   flex-wrap: wrap;
 }
 
@@ -264,7 +383,7 @@
 
 .game-input {
   flex: 1;
-  min-width: 15rem;
+  min-width: 12rem;
   background: var(--color-surface);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-pill);
@@ -290,10 +409,31 @@
   box-shadow: none;
 }
 
-/* result */
+.game-grade {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  line-height: 1;
+  margin-right: 0.5rem;
+  vertical-align: middle;
+}
+
+.game-grade.won {
+  color: var(--color-verified);
+}
+.game-grade.lost {
+  color: var(--color-killed);
+}
+
+.game-earned {
+  color: var(--color-verified);
+  font-style: normal;
+  font-weight: 600;
+  margin-left: 0.4rem;
+}
+
 .game-result {
-  margin-top: 1.6rem;
-  padding: 1.3rem 1.4rem;
+  padding: 1.2rem 1.3rem;
   border-radius: var(--radius-card);
   animation: blurFadeUp 0.6s var(--ease-out-expo);
 }
@@ -319,12 +459,115 @@
   flex-wrap: wrap;
 }
 
-.game-chip {
+.game-btn {
   padding: 0.6rem 1.2rem;
   font-size: 0.9rem;
   color: var(--color-text-dim);
 }
 
-.game-chip:hover {
+.game-btn:hover {
   color: var(--color-text);
+}
+
+/* daily-done panel */
+.game-daily-done {
+  padding: 1.3rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-bg-raise);
+}
+
+.game-daily-line {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  margin: 0 0 0.5rem;
+}
+
+.game-daily-streak {
+  color: var(--color-text-dim);
+  margin: 0 0 1.2rem;
+  font-size: 0.95rem;
+}
+
+/* ------------------------------ badge toasts ------------------------------ */
+.toast-stack {
+  position: fixed;
+  right: 1.2rem;
+  bottom: 1.2rem;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.9rem 1.1rem;
+  border-radius: 12px;
+  border: 1px solid rgba(45, 226, 138, 0.4);
+  background: linear-gradient(180deg, rgba(45, 226, 138, 0.14), var(--color-surface));
+  box-shadow: 0 20px 50px -15px rgba(0, 0, 0, 0.7);
+  text-align: left;
+  animation: toastIn 0.5s var(--ease-out-expo);
+  max-width: 22rem;
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateX(40px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+.toast-icon {
+  font-size: 1.8rem;
+}
+
+.toast-body {
+  display: flex;
+  flex-direction: column;
+}
+
+.toast-title {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-verified);
+}
+
+.toast-name {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  color: var(--color-text);
+}
+
+.toast-desc {
+  font-size: 0.78rem;
+  color: var(--color-text-dim);
+}
+
+@media (max-width: 720px) {
+  .game-play {
+    grid-template-columns: 1fr;
+  }
+  .game-card-col {
+    align-items: stretch;
+  }
+  .game-difficulties {
+    grid-template-columns: 1fr;
+  }
+  .toast-stack {
+    left: 1rem;
+    right: 1rem;
+  }
+  .toast {
+    max-width: none;
+  }
 }
