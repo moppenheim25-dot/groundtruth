@@ -5,6 +5,7 @@ import { ProfileHud } from './ProfileHud';
 import { BadgeToast } from './BadgeToast';
 import { useGameProfile } from '../../hooks/useGameProfile';
 import { dateKey } from '../../lib/profile';
+import { isCorrect } from '../../lib/statline';
 import type { Difficulty, Sport, StatLineEntry } from '@shared/types';
 import './game.css';
 
@@ -24,26 +25,6 @@ const DIFFICULTIES: Array<{ key: Difficulty; label: string; points: number; blur
 ];
 const GUESS_MULTIPLIER = [2, 1.5, 1.2, 1] as const;
 const GRADES = ['A+', 'A', 'B', 'C'] as const;
-
-function normalize(s: string): string {
-  return s
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9 ]+/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
-function isCorrect(guess: string, entry: StatLineEntry): boolean {
-  const g = normalize(guess);
-  if (!g) return false;
-  if (entry.aliases.some((a) => normalize(a) === g)) return true;
-  const full = normalize(entry.player);
-  if (g === full) return true;
-  const lastName = full.split(' ').at(-1) ?? '';
-  return g === lastName && lastName.length >= 4;
-}
 
 function hintLadder(entry: StatLineEntry, difficulty: Difficulty): string[] {
   const initial = `Last name starts with “${(entry.player.split(' ').at(-1) ?? '?')[0]}”`;
