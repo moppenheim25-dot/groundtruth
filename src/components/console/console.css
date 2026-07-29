@@ -178,10 +178,10 @@
 .console-draft {
   margin: 0;
   padding: 1rem 1.2rem;
-  border-left: 3px solid var(--color-line-bright);
+  border: 1px dashed var(--color-line-bright);
   color: var(--color-text-dim);
   background: var(--color-surface);
-  border-radius: 0 8px 8px 0;
+  border-radius: 8px;
   white-space: pre-wrap;
 }
 

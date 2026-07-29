@@ -1,3 +1,45 @@
+/* Play page */
+.play-page {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(110% 60% at 50% -10%, rgba(45, 226, 138, 0.06), transparent 60%),
+    var(--color-bg);
+}
+
+.play-page .game {
+  flex: 1;
+  width: 100%;
+}
+
+.play-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.4rem var(--space-gutter);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.play-back {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--color-text-dim);
+  transition: color var(--duration-fast) ease;
+}
+
+.play-back:hover {
+  color: var(--color-text);
+}
+
+.play-back em {
+  font-style: normal;
+  color: var(--color-verified);
+}
+
 /* Method section */
 .method {
   padding: var(--space-section) var(--space-gutter);

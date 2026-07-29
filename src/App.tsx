@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Hero } from './components/hero/Hero';
 import { AgentConsole } from './components/console/AgentConsole';
 import { StatLineGame } from './components/game/StatLineGame';
@@ -26,18 +27,44 @@ const METHOD_STEPS = [
   },
 ];
 
-export default function App() {
+function useHashRoute(): string {
+  const [route, setRoute] = useState(() => window.location.hash);
+  useEffect(() => {
+    const onChange = () => {
+      setRoute(window.location.hash);
+      window.scrollTo({ top: 0 });
+    };
+    window.addEventListener('hashchange', onChange);
+    return () => window.removeEventListener('hashchange', onChange);
+  }, []);
+  return route;
+}
+
+function PlayPage() {
+  return (
+    <div className="play-page">
+      <nav className="play-nav" aria-label="Game navigation">
+        <a className="play-back" href="#/">
+          ← Ground<em>Truth</em>
+        </a>
+        <span className="label">StatLine</span>
+      </nav>
+      <StatLineGame />
+      <footer className="footer">
+        <p>
+          Every stat line fetched from ESPN at build time — never hand-typed. Built by{' '}
+          <strong>Matthew Oppenheim</strong>.
+        </p>
+      </footer>
+    </div>
+  );
+}
+
+function LandingPage() {
   return (
     <>
-      <Hero
-        onWatchDemo={() =>
-          document.getElementById('game')?.scrollIntoView({ behavior: 'smooth' })
-        }
-      />
-
+      <Hero />
       <main>
-        <StatLineGame />
-
         <AgentConsole />
 
         <section id="method" className="method" aria-label="How GroundTruth works">
@@ -58,8 +85,8 @@ export default function App() {
             <h2>Graded in public</h2>
             <p>
               16 questions, every expected answer curl-verified against the MLB Stats API before
-              the harness ever ran. Accuracy lands in{' '}
-              <code>eval/results.json</code> — checked into the repo, not a marketing claim.
+              the harness ever ran. Accuracy lands in <code>eval/results.json</code> — checked
+              into the repo, not a marketing claim.
             </p>
             <a
               className="glass-pill evalband-link"
@@ -89,4 +116,9 @@ export default function App() {
       </footer>
     </>
   );
+}
+
+export default function App() {
+  const route = useHashRoute();
+  return route.startsWith('#/play') ? <PlayPage /> : <LandingPage />;
 }

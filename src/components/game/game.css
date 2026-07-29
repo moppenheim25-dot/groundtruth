@@ -18,6 +18,118 @@
   color: var(--color-verified);
 }
 
+/* mode + difficulty pickers */
+.game-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.8rem;
+}
+
+.game-mode {
+  padding: 0.5rem 1.1rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-line);
+  color: var(--color-text-dim);
+  font-size: 0.88rem;
+  transition:
+    color var(--duration-fast) ease,
+    border-color var(--duration-fast) ease;
+}
+
+.game-mode:hover {
+  color: var(--color-text);
+}
+
+.game-mode.on {
+  border-color: var(--color-verified);
+  color: var(--color-verified);
+  background: var(--color-verified-dim);
+}
+
+.game-difficulties {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.6rem;
+  margin-top: 0.8rem;
+}
+
+.game-diff {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+  padding: 0.7rem 1rem;
+  border-radius: 10px;
+  border: 1px solid var(--color-line);
+  text-align: left;
+  transition:
+    border-color var(--duration-fast) ease,
+    background var(--duration-fast) ease;
+}
+
+.game-diff-label {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.game-diff-blurb {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--color-text-faint);
+  letter-spacing: 0.06em;
+}
+
+.game-diff.easy.on {
+  border-color: var(--color-verified);
+  background: var(--color-verified-dim);
+}
+.game-diff.hard.on {
+  border-color: var(--color-flag);
+  background: var(--color-flag-dim);
+}
+.game-diff.expert.on {
+  border-color: var(--color-killed);
+  background: var(--color-killed-dim);
+}
+
+.game-topline {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.6rem;
+}
+
+.game-topline .label {
+  margin: 0;
+}
+
+.game-grade {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  line-height: 1;
+  margin-right: 0.5rem;
+  vertical-align: middle;
+}
+
+.game-grade.won {
+  color: var(--color-verified);
+}
+.game-grade.lost {
+  color: var(--color-killed);
+}
+
+.game-earned {
+  color: var(--color-verified);
+  font-style: normal;
+  font-weight: 600;
+  margin-left: 0.4rem;
+}
+
 .game-board {
   margin-top: 2.2rem;
   border: 1px solid var(--color-line);
