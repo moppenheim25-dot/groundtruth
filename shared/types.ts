@@ -67,6 +67,34 @@ export interface ReplayRun {
   events: AgentEvent[];
 }
 
+/* ------------------------------ StatLine game ------------------------------ */
+
+export interface StatLine {
+  gp: string | null;
+  ppg: string | null;
+  rpg: string | null;
+  apg: string | null;
+  spg: string | null;
+  bpg: string | null;
+  fgPct: string | null;
+  threePct: string | null;
+}
+
+export interface StatLineEntry {
+  id: string;
+  player: string;
+  /** Lowercased accepted guesses (full name + nicknames). */
+  aliases: string[];
+  season: string;
+  team: string | null;
+  line: StatLine;
+  /** ESPN page the numbers were fetched from at build time. */
+  source: string;
+  fetchedAt: string;
+  /** Optional pre-generated, fact-checked AI hints (see server/generate-hints.ts). */
+  aiHints?: string[];
+}
+
 /* ---------------------------------- Eval ---------------------------------- */
 
 export interface EvalQuestion {

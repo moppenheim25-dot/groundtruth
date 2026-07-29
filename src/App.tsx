@@ -1,5 +1,6 @@
 import { Hero } from './components/hero/Hero';
 import { AgentConsole } from './components/console/AgentConsole';
+import { StatLineGame } from './components/game/StatLineGame';
 import './app.css';
 
 const METHOD_STEPS = [
@@ -30,11 +31,13 @@ export default function App() {
     <>
       <Hero
         onWatchDemo={() =>
-          document.getElementById('console')?.scrollIntoView({ behavior: 'smooth' })
+          document.getElementById('game')?.scrollIntoView({ behavior: 'smooth' })
         }
       />
 
       <main>
+        <StatLineGame />
+
         <AgentConsole />
 
         <section id="method" className="method" aria-label="How GroundTruth works">

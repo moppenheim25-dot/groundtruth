@@ -1,0 +1,218 @@
+.game {
+  padding: var(--space-section) var(--space-gutter);
+  max-width: 72rem;
+  margin: 0 auto;
+}
+
+.game-head h2 {
+  font-size: var(--text-h2);
+}
+
+.game-sub {
+  color: var(--color-text-dim);
+  max-width: 42rem;
+  margin-top: 0.8rem;
+}
+
+.game-sub a {
+  color: var(--color-verified);
+}
+
+.game-board {
+  margin-top: 2.2rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background:
+    radial-gradient(90% 100% at 50% 0%, rgba(45, 226, 138, 0.05), transparent 55%),
+    var(--color-bg-raise);
+  padding: clamp(1.4rem, 4vw, 2.6rem);
+}
+
+.game-season {
+  text-align: center;
+  display: block;
+  margin-bottom: 1.6rem;
+}
+
+/* scoreboard */
+.game-line {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+  gap: 0.8rem;
+}
+
+.game-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 1.1rem 0.5rem 0.9rem;
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  background: var(--color-surface);
+}
+
+.game-cell-value {
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 1.2rem + 2.6vw, 3rem);
+  line-height: 1;
+  color: var(--color-text);
+  text-shadow: 0 0 40px rgba(45, 226, 138, 0.18);
+}
+
+.game-cell-label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.22em;
+  color: var(--color-text-faint);
+}
+
+/* hints */
+.game-hints {
+  list-style: none;
+  margin: 1.4rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.game-hint {
+  font-size: 0.92rem;
+  color: var(--color-text-dim);
+  background: var(--color-flag-dim);
+  border-radius: 8px;
+  padding: 0.55rem 0.9rem;
+  animation: blurFadeUp 0.5s var(--ease-out-expo);
+}
+
+.game-hint-tag {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+  color: var(--color-flag);
+  margin-right: 0.5rem;
+}
+
+/* guesses */
+.game-guesses {
+  list-style: none;
+  margin: 1.2rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.game-guesses li {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  padding: 0.4rem 0.85rem;
+  border-radius: var(--radius-pill);
+}
+
+.game-guesses li.wrong {
+  background: var(--color-killed-dim);
+  color: var(--color-killed);
+  text-decoration: line-through;
+}
+
+.game-guesses li.right {
+  background: var(--color-verified-dim);
+  color: var(--color-verified);
+}
+
+/* input */
+.game-form {
+  display: flex;
+  gap: 0.7rem;
+  margin-top: 1.6rem;
+  flex-wrap: wrap;
+}
+
+.game-form.shake {
+  animation: gameShake 0.4s ease;
+}
+
+@keyframes gameShake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-7px);
+  }
+  50% {
+    transform: translateX(6px);
+  }
+  75% {
+    transform: translateX(-3px);
+  }
+}
+
+.game-input {
+  flex: 1;
+  min-width: 15rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  padding: 0.8rem 1.3rem;
+  color: var(--color-text);
+  font: inherit;
+}
+
+.game-input:focus {
+  outline: none;
+  border-color: var(--color-verified);
+}
+
+.game-go {
+  border-radius: var(--radius-pill);
+  padding: 0.8rem 1.8rem;
+}
+
+.game-go:disabled {
+  opacity: 0.4;
+  cursor: default;
+  transform: none;
+  box-shadow: none;
+}
+
+/* result */
+.game-result {
+  margin-top: 1.6rem;
+  padding: 1.3rem 1.4rem;
+  border-radius: var(--radius-card);
+  animation: blurFadeUp 0.6s var(--ease-out-expo);
+}
+
+.game-result.won {
+  border: 1px solid rgba(45, 226, 138, 0.35);
+  background: linear-gradient(180deg, rgba(45, 226, 138, 0.07), transparent 75%);
+}
+
+.game-result.lost {
+  border: 1px solid rgba(255, 93, 93, 0.35);
+  background: linear-gradient(180deg, rgba(255, 93, 93, 0.06), transparent 75%);
+}
+
+.game-result-line {
+  margin: 0 0 1rem;
+  font-size: 1.08rem;
+}
+
+.game-result-actions {
+  display: flex;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+}
+
+.game-chip {
+  padding: 0.6rem 1.2rem;
+  font-size: 0.9rem;
+  color: var(--color-text-dim);
+}
+
+.game-chip:hover {
+  color: var(--color-text);
+}

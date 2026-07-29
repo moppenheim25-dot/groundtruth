@@ -26,7 +26,10 @@ export function Hero({ onWatchDemo }: HeroProps) {
           Ground<em>Truth</em>
         </span>
         <div className="hero-nav-links">
-          <a className="rise" style={{ animationDelay: '120ms' }} href="#console">
+          <a className="rise" style={{ animationDelay: '100ms' }} href="#game">
+            Play
+          </a>
+          <a className="rise" style={{ animationDelay: '150ms' }} href="#console">
             Demo
           </a>
           <a className="rise" style={{ animationDelay: '180ms' }} href="#method">
@@ -68,7 +71,7 @@ export function Hero({ onWatchDemo }: HeroProps) {
             style={{ animationDelay: '700ms' }}
             onClick={onWatchDemo}
           >
-            ▶ Watch it verify
+            ▶ Play StatLine
           </button>
           <a
             className="glass-pill hero-cta-secondary rise"
