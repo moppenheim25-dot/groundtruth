@@ -4,8 +4,8 @@
   display: flex;
   flex-direction: column;
   background:
-    radial-gradient(110% 60% at 50% -10%, rgba(45, 226, 138, 0.06), transparent 60%),
-    var(--color-bg);
+    radial-gradient(60% 40% at 50% 0%, #ffffff, transparent 70%),
+    linear-gradient(180deg, #eef0f4, #e2e5ec);
 }
 
 .play-page .game {
@@ -27,17 +27,11 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
   text-decoration: none;
-  color: var(--color-text-dim);
-  transition: color var(--duration-fast) ease;
-}
-
-.play-back:hover {
   color: var(--color-text);
 }
 
 .play-back em {
   font-style: normal;
-  color: var(--color-verified);
 }
 
 /* Engine intro band */
@@ -67,7 +61,8 @@
 }
 
 .engine-intro .v {
-  color: var(--color-verified);
+  color: var(--color-text);
+  border-bottom: 2px solid var(--color-verified);
 }
 .engine-intro .c {
   color: var(--color-flag);
@@ -75,6 +70,36 @@
 .engine-intro .k {
   color: var(--color-killed);
   text-decoration: line-through;
+}
+
+/* count-up stat band */
+.countband {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(2rem, 6vw, 5rem);
+  margin-top: 3rem;
+}
+
+.countstat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.countstat-value {
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, 1rem + 6vw, 5rem);
+  line-height: 1;
+}
+
+.countstat-label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-text-faint);
 }
 
 /* Method section */
@@ -92,33 +117,24 @@
 .method-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
-  gap: 1px;
-  background: var(--color-line);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-card);
-  overflow: hidden;
+  gap: 1rem;
 }
 
 .method-card {
-  background: var(--color-bg-raise);
+  height: 100%;
   padding: 1.8rem 1.6rem 2rem;
-  transition: background var(--duration-normal) ease;
-}
-
-.method-card:hover {
-  background: var(--color-surface);
 }
 
 .method-num {
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  color: var(--color-verified);
-  letter-spacing: 0.2em;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  letter-spacing: 0.1em;
 }
 
 .method-card h3 {
   font-size: 1.15rem;
   margin: 0.7rem 0 0.6rem;
+  color: var(--color-text);
 }
 
 .method-card p {
@@ -132,7 +148,7 @@
   border-top: 1px solid var(--color-line);
   border-bottom: 1px solid var(--color-line);
   background:
-    radial-gradient(80% 120% at 50% 0%, rgba(45, 226, 138, 0.05), transparent 60%),
+    radial-gradient(80% 120% at 50% 0%, rgba(255, 255, 255, 0.7), transparent 60%),
     var(--color-bg-raise);
 }
 
@@ -162,6 +178,7 @@
   display: inline-block;
   padding: 0.8rem 1.7rem;
   text-decoration: none;
+  color: var(--color-text);
 }
 
 /* Footer */
@@ -189,5 +206,5 @@
 }
 
 .footer-links a:hover {
-  color: var(--color-verified);
+  color: var(--color-text);
 }

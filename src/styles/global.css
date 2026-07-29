@@ -44,15 +44,36 @@ a {
 
 ::selection {
   background: var(--color-verified);
-  color: #04120a;
+  color: var(--color-on-accent);
 }
 
-/* Entrance motion — staggered blur-fade-up, per the cinematic reference */
+/* --------------------------- shiny chrome type ---------------------------- */
+.chrome {
+  background: var(--chrome-gradient);
+  background-size: 100% 220%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.65))
+    drop-shadow(0 3px 8px rgba(20, 26, 45, 0.18));
+  animation: chromeSheen 7s ease-in-out infinite alternate;
+}
+
+@keyframes chromeSheen {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 0 100%;
+  }
+}
+
+/* ------------------------------ entrance motion --------------------------- */
 @keyframes blurFadeUp {
   from {
     opacity: 0;
-    filter: blur(18px);
-    transform: translateY(34px);
+    filter: blur(16px);
+    transform: translateY(30px);
   }
   to {
     opacity: 1;
@@ -64,6 +85,21 @@ a {
 .rise {
   opacity: 0;
   animation: blurFadeUp 0.9s var(--ease-out-expo) forwards;
+}
+
+/* scroll-reveal — toggled by the <Reveal> component */
+.reveal {
+  opacity: 0;
+  transform: translateY(34px);
+  transition:
+    opacity 0.8s var(--ease-out-expo),
+    transform 0.8s var(--ease-out-expo);
+  will-change: opacity, transform;
+}
+
+.reveal.in {
+  opacity: 1;
+  transform: none;
 }
 
 @keyframes tickerScroll {
@@ -81,36 +117,57 @@ a {
     opacity: 1;
   }
   50% {
-    opacity: 0.25;
+    opacity: 0.3;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rise {
+  .rise,
+  .reveal {
     animation-duration: 1ms;
     animation-delay: 0ms !important;
+    transition-duration: 1ms;
+    opacity: 1;
+    transform: none;
+  }
+  .chrome {
+    animation: none;
   }
   * {
     animation-duration: 0.001s !important;
-    transition-duration: 0.001s !important;
   }
 }
 
-/* Shared surfaces */
-.glass-pill {
+/* ---------------------- one liquid-glass style (light) -------------------- */
+.glass-pill,
+.glass-card,
+.glass-strong {
   position: relative;
   overflow: hidden;
-  border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.02);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  background: rgba(255, 255, 255, 0.5);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  backdrop-filter: blur(18px) saturate(1.5);
+  box-shadow:
+    var(--shadow-lift),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
   transition:
     background var(--duration-fast) ease,
-    transform var(--duration-fast) ease;
+    transform var(--duration-fast) ease,
+    box-shadow var(--duration-fast) ease;
 }
 
-.glass-pill::before {
+.glass-pill {
+  border-radius: var(--radius-pill);
+}
+
+.glass-card,
+.glass-strong {
+  border-radius: var(--radius-card);
+}
+
+.glass-pill::before,
+.glass-card::before,
+.glass-strong::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -118,12 +175,11 @@ a {
   padding: 1.2px;
   background: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.35) 0%,
-    rgba(255, 255, 255, 0.1) 25%,
-    rgba(255, 255, 255, 0) 45%,
-    rgba(255, 255, 255, 0) 60%,
-    rgba(255, 255, 255, 0.12) 82%,
-    rgba(255, 255, 255, 0.35) 100%
+    rgba(255, 255, 255, 0.95) 0%,
+    rgba(255, 255, 255, 0.4) 30%,
+    rgba(255, 255, 255, 0.1) 50%,
+    rgba(255, 255, 255, 0.35) 75%,
+    rgba(255, 255, 255, 0.85) 100%
   );
   -webkit-mask:
     linear-gradient(#fff 0 0) content-box,
@@ -133,79 +189,18 @@ a {
   pointer-events: none;
 }
 
-.glass-pill:hover {
-  background: rgba(255, 255, 255, 0.06);
+.glass-pill:hover,
+.glass-card:hover,
+.glass-strong:hover {
+  background: rgba(255, 255, 255, 0.62);
 }
 
 .glass-pill:focus-visible,
+.glass-card:focus-visible,
 button:focus-visible,
 a:focus-visible {
   outline: 2px solid var(--color-verified);
   outline-offset: 2px;
-}
-
-/* Two-tier liquid glass (Bloom-inspired): light card + heavy frosted panel.
-   The gradient-border ::before is the same masked technique as .glass-pill. */
-.glass-card,
-.glass-strong {
-  position: relative;
-  overflow: hidden;
-  border-radius: var(--radius-card);
-}
-
-.glass-card {
-  background: rgba(255, 255, 255, 0.014);
-  backdrop-filter: blur(7px);
-  -webkit-backdrop-filter: blur(7px);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1);
-}
-
-.glass-strong {
-  background: rgba(255, 255, 255, 0.01);
-  backdrop-filter: blur(34px);
-  -webkit-backdrop-filter: blur(34px);
-  box-shadow:
-    4px 4px 14px rgba(0, 0, 0, 0.18),
-    inset 0 1px 1px rgba(255, 255, 255, 0.15);
-}
-
-.glass-card::before,
-.glass-strong::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1.4px;
-  -webkit-mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
-}
-
-.glass-card::before {
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.45) 0%,
-    rgba(255, 255, 255, 0.15) 20%,
-    transparent 40%,
-    transparent 60%,
-    rgba(255, 255, 255, 0.15) 80%,
-    rgba(255, 255, 255, 0.45) 100%
-  );
-}
-
-.glass-strong::before {
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.5) 0%,
-    rgba(255, 255, 255, 0.2) 20%,
-    transparent 40%,
-    transparent 60%,
-    rgba(255, 255, 255, 0.2) 80%,
-    rgba(255, 255, 255, 0.5) 100%
-  );
 }
 
 .label {

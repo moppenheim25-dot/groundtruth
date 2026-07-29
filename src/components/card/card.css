@@ -1,22 +1,19 @@
 .card-scene {
-  --accent: var(--color-verified);
-  --accent-glow: rgba(45, 226, 138, 0.4);
+  --accent: #6b7280;
   perspective: 1300px;
   width: clamp(15rem, 78vw, 20rem);
   aspect-ratio: 5 / 7;
 }
 
+/* subtle tonal differentiation per sport — still grayscale/steel */
 .card-scene[data-sport='nba'] {
-  --accent: #f0883c;
-  --accent-glow: rgba(240, 136, 60, 0.42);
+  --accent: #5b6270;
 }
 .card-scene[data-sport='nfl'] {
-  --accent: #c98a52;
-  --accent-glow: rgba(201, 138, 82, 0.4);
+  --accent: #7a8090;
 }
 .card-scene[data-sport='mlb'] {
-  --accent: #e0524f;
-  --accent-glow: rgba(224, 82, 79, 0.42);
+  --accent: #4c5261;
 }
 
 .card-tilt {
@@ -43,21 +40,20 @@
 .card-face {
   position: absolute;
   inset: 0;
-  border-radius: 16px;
+  border-radius: 18px;
   overflow: hidden;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   display: flex;
   flex-direction: column;
   padding: 1.2rem;
-  border: 1px solid var(--color-line-bright);
+  border: 1px solid var(--color-line);
   background:
-    radial-gradient(120% 80% at 50% -10%, color-mix(in oklab, var(--accent) 22%, transparent), transparent 55%),
-    linear-gradient(165deg, #12161f 0%, #0a0d13 60%, #070a0f 100%);
+    radial-gradient(120% 80% at 50% -10%, rgba(255, 255, 255, 0.9), transparent 55%),
+    linear-gradient(165deg, #ffffff 0%, #eef1f5 60%, #e6e9ef 100%);
   box-shadow:
-    0 24px 60px -20px rgba(0, 0, 0, 0.8),
-    0 0 60px -30px var(--accent-glow),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    var(--shadow-lift),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
 .card-back {
@@ -67,24 +63,22 @@
   text-align: center;
 }
 
-/* holographic foil + glare, positioned by the pointer via --mx/--my */
+/* grayscale sheen (no rainbow), tracks the pointer via --mx/--my */
 .card-holo {
   position: absolute;
   inset: 0;
   border-radius: inherit;
   background: linear-gradient(
     115deg,
-    transparent 18%,
-    rgba(255, 60, 160, 0.28),
-    rgba(90, 200, 255, 0.28),
-    rgba(120, 255, 170, 0.28),
-    rgba(255, 210, 90, 0.24),
-    transparent 82%
+    transparent 20%,
+    rgba(255, 255, 255, 0.55),
+    rgba(180, 188, 200, 0.35),
+    transparent 80%
   );
   background-size: 220% 220%;
   background-position: var(--mx, 50%) var(--my, 50%);
-  mix-blend-mode: color-dodge;
-  opacity: 0.42;
+  mix-blend-mode: soft-light;
+  opacity: 0.55;
   transition: background-position 0.12s ease-out;
   pointer-events: none;
 }
@@ -95,16 +89,15 @@
   border-radius: inherit;
   background: radial-gradient(
     circle at var(--mx, 50%) var(--my, 50%),
-    rgba(255, 255, 255, 0.32),
-    transparent 42%
+    rgba(255, 255, 255, 0.6),
+    transparent 45%
   );
-  mix-blend-mode: soft-light;
-  opacity: 0.75;
+  mix-blend-mode: overlay;
+  opacity: 0.6;
   transition: background 0.12s ease-out;
   pointer-events: none;
 }
 
-/* front face content */
 .card-head {
   display: flex;
   align-items: center;
@@ -123,7 +116,7 @@
 .card-season {
   font-family: var(--font-mono);
   font-size: 0.78rem;
-  color: var(--color-text-dim);
+  color: var(--color-text-faint);
 }
 
 .card-qmark {
@@ -135,7 +128,7 @@
   font-family: var(--font-display);
   font-size: 13rem;
   line-height: 1;
-  color: rgba(255, 255, 255, 0.035);
+  color: rgba(20, 26, 45, 0.04);
   pointer-events: none;
 }
 
@@ -179,7 +172,6 @@
   color: var(--color-text-faint);
 }
 
-/* back face content */
 .card-back-inner {
   position: relative;
   z-index: 1;
@@ -219,6 +211,6 @@
     transition-duration: 1ms;
   }
   .card-holo {
-    opacity: 0.28;
+    opacity: 0.35;
   }
 }

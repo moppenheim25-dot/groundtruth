@@ -1,25 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { statlines } from '../../../data/statlines';
-import { StatCard } from '../card/StatCard';
-import { Baseball, Basketball, Football } from './SportBalls';
 import { useGameProfile } from '../../hooks/useGameProfile';
 import { isCorrect } from '../../lib/statline';
 import { tierForXp } from '../../lib/profile';
+import type { Sport } from '@shared/types';
 import './hero.css';
 
 const MARQUEE = statlines.filter((e) => e.difficulty === 'easy');
 const HERO_MAX_GUESSES = 3;
-const ROTATE_MS = 3000;
-
-const TICKER_ITEMS = [
-  { text: 'JUDGE 62 HR — 2022', status: 'verified' },
-  { text: '“MAHOMES RAN FOR 286 YDS” — FABRICATED BY A CHATBOT', status: 'killed' },
-  { text: 'OHTANI 54 HR / 59 SB — 2024', status: 'verified' },
-  { text: 'WESTBROOK 31.6 / 10.7 / 10.4 — 2016-17', status: 'verified' },
-  { text: '“TROUT HAS 500 CAREER HR” — UNSUPPORTED, STRUCK', status: 'killed' },
-  { text: 'MEGATRON 1,964 REC YDS — 2012', status: 'verified' },
-  { text: 'CURRY 45.4 3P% — 2015-16', status: 'verified' },
-] as const;
+const ROTATE_MS = 4200;
+const SPORT_LABEL: Record<Sport, string> = { nba: 'NBA', nfl: 'NFL', mlb: 'MLB' };
 
 type HeroStatus = 'idle' | 'playing' | 'won' | 'lost';
 
@@ -31,7 +21,6 @@ export function Hero() {
     MARQUEE.length ? Math.floor(Date.now() / 86_400_000) % MARQUEE.length : 0,
   );
   const [status, setStatus] = useState<HeroStatus>('idle');
-  const [revealed, setRevealed] = useState(false);
   const [guesses, setGuesses] = useState<string[]>([]);
   const [input, setInput] = useState('');
   const [shake, setShake] = useState(false);
@@ -39,25 +28,17 @@ export function Hero() {
 
   const entry = MARQUEE[idx] ?? statlines[0];
 
-  // Auto-rotating showcase while idle: front → flip to reveal → next card.
+  // Auto-rotate the mystery stat line while idle.
   useEffect(() => {
     if (status !== 'idle' || MARQUEE.length === 0) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const t = window.setTimeout(() => {
-      if (!revealed) {
-        setRevealed(true);
-      } else {
-        setRevealed(false);
-        setIdx((i) => (i + 1) % MARQUEE.length);
-      }
-    }, ROTATE_MS);
+    const t = window.setTimeout(() => setIdx((i) => (i + 1) % MARQUEE.length), ROTATE_MS);
     return () => window.clearTimeout(t);
-  }, [status, revealed]);
+  }, [status, idx]);
 
   const engage = useCallback(() => {
     setStatus((s) => {
       if (s !== 'idle') return s;
-      setRevealed(false);
       setGuesses([]);
       return 'playing';
     });
@@ -72,7 +53,6 @@ export function Hero() {
 
     if (solved || nextGuesses.length >= HERO_MAX_GUESSES) {
       setGuesses(nextGuesses);
-      setRevealed(true);
       setStatus(solved ? 'won' : 'lost');
       recordRound({
         solved,
@@ -84,7 +64,6 @@ export function Hero() {
         isDaily: false,
         today: '',
       });
-      if (!solved) return;
       return;
     }
     setShake(true);
@@ -94,34 +73,31 @@ export function Hero() {
 
   const another = useCallback(() => {
     setIdx((i) => (i + 1) % MARQUEE.length);
-    setRevealed(false);
     setGuesses([]);
     setStatus('playing');
     window.setTimeout(() => inputRef.current?.focus(), 0);
   }, []);
 
-  const ticker = [...TICKER_ITEMS, ...TICKER_ITEMS];
+  const revealed = status === 'won' || status === 'lost';
 
   return (
     <header className="hero">
-      <div className="hero-atmos" aria-hidden="true" />
-      <div className="hero-grain" aria-hidden="true" />
-      <div className="hero-scanlines" aria-hidden="true" />
+      <div className="hero-aura" aria-hidden="true" />
 
       <nav className="hero-nav" aria-label="Main navigation">
         <span className="hero-wordmark rise" style={{ animationDelay: '0ms' }}>
-          Ground<em>Truth</em>
+          Ground<em className="chrome">Truth</em>
         </span>
         <div className="hero-nav-links">
-          <a className="rise" style={{ animationDelay: '100ms' }} href="#/play">
+          <a className="rise" style={{ animationDelay: '90ms' }} href="#/play">
             Play
           </a>
-          <a className="rise" style={{ animationDelay: '150ms' }} href="#engine">
+          <a className="rise" style={{ animationDelay: '140ms' }} href="#engine">
             The engine
           </a>
           <a
             className="glass-pill hero-nav-cta rise"
-            style={{ animationDelay: '240ms' }}
+            style={{ animationDelay: '210ms' }}
             href="https://github.com/YOUR_GITHUB/groundtruth"
             target="_blank"
             rel="noreferrer"
@@ -131,165 +107,125 @@ export function Hero() {
         </div>
       </nav>
 
-      <div className="hero-stage">
-        <div className="glass-strong hero-frame" aria-hidden="true" />
+      <div className="hero-inner">
+        <p className="hero-kicker rise" style={{ animationDelay: '260ms' }}>
+          NBA · NFL · MLB — one mystery player, four guesses
+        </p>
 
-        <div className="hero-stage-inner">
-          <div className="hero-copy">
-            <div className="hero-balls rise" style={{ animationDelay: '260ms' }} aria-hidden="true">
-              <span className="hero-ball"><Basketball size={32} /></span>
-              <span className="hero-ball"><Football size={32} /></span>
-              <span className="hero-ball"><Baseball size={32} /></span>
-            </div>
+        <h1 className="hero-title rise" style={{ animationDelay: '340ms' }}>
+          <span className="chrome">Guess the player.</span>
+          <br />
+          <span className="chrome">Trust the numbers.</span>
+        </h1>
 
-            <h1 className="hero-title rise" style={{ animationDelay: '360ms' }}>
-              Guess the player.
-              <br />
-              <span className="hero-title-accent">Trust the numbers.</span>
-            </h1>
-
-            <p className="hero-sub rise" style={{ animationDelay: '480ms' }}>
-              A real season stat line — NBA, NFL, or MLB — and four guesses to name the player.
-              Streaks, ranks, badges. Every number is{' '}
-              <strong className="v">pulled straight from the source</strong>, never made up.
-            </p>
-
-            <div className="hero-ctas">
-              <a className="hero-cta-primary rise" style={{ animationDelay: '600ms' }} href="#/play">
-                ▶ Play StatLine
-              </a>
-              <a
-                className="glass-pill hero-cta-secondary rise"
-                style={{ animationDelay: '680ms' }}
-                href="#engine"
-              >
-                See how it stays honest
-              </a>
-            </div>
-
-            <p className="hero-modes rise" style={{ animationDelay: '760ms' }}>
-              <span className="hero-mode easy">Easy</span>
-              <span className="hero-mode hard">Hard</span>
-              <span className="hero-mode expert">Expert</span>
-              <span className="hero-mode-note">· streaks · XP · badges · timed</span>
-            </p>
-          </div>
-
-          <div className="hero-cluster rise" style={{ animationDelay: '520ms' }}>
-            <div className="glass-card float-card float-streak">
-              <span className={`hud-flame ${profile.currentStreak > 0 ? 'lit' : ''}`}>🔥</span>
-              <span className="float-value">{profile.currentStreak}</span>
-              <span className="float-label">day streak</span>
-            </div>
-            <div className="glass-card float-card float-tier">
-              <span className="float-value">{tier.name}</span>
-              <span className="float-label">{profile.xp.toLocaleString()} XP</span>
-            </div>
-            <div className="glass-card float-card float-badges">
-              <span className="float-value">🏅 {profile.badges.length}/8</span>
-              <span className="float-label">badges</span>
-            </div>
-
-            <button
-              type="button"
-              className="hero-card-btn"
-              onClick={engage}
-              aria-label="Play this card"
-            >
-              <StatCard
-                sport={entry.sport}
-                season={entry.season}
-                line={entry.line}
-                revealed={revealed}
-                player={entry.player}
-                team={entry.team}
-                position={entry.position}
-                jersey={entry.jersey}
-              />
-            </button>
-
-            <div className="hero-play glass-card">
-              {status === 'idle' && (
-                <p className="hero-play-hint label">▸ auto-rotating — tap in to play this one</p>
-              )}
-              {status === 'playing' && (
-                <form
-                  className={`hero-form ${shake ? 'shake' : ''}`}
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    submit();
-                  }}
-                >
-                  <input
-                    ref={inputRef}
-                    className="hero-guess-input"
-                    value={input}
-                    onChange={(e) => setInput(e.target.value)}
-                    placeholder={`Who is this? (${HERO_MAX_GUESSES - guesses.length} left)`}
-                    maxLength={40}
-                    autoComplete="off"
-                    aria-label="Your guess"
-                  />
-                  <button className="hero-guess-go" disabled={!input.trim()}>
-                    Guess
-                  </button>
-                </form>
-              )}
-              {status === 'idle' && (
-                <form
-                  onSubmit={(e) => e.preventDefault()}
-                  onFocus={engage}
-                  className="hero-form"
-                >
-                  <input
-                    className="hero-guess-input"
-                    placeholder="Guess the player…"
-                    aria-label="Start guessing"
-                  />
-                  <button type="button" className="hero-guess-go" onClick={engage}>
-                    Play
-                  </button>
-                </form>
-              )}
-              {guesses.length > 0 && (
-                <div className="hero-guess-chips">
-                  {guesses.map((g, i) => (
-                    <span key={i} className={isCorrect(g, entry) ? 'right' : 'wrong'}>
-                      {g}
-                    </span>
-                  ))}
-                </div>
-              )}
-              {(status === 'won' || status === 'lost') && (
-                <div className="hero-result">
-                  <p>
-                    {status === 'won' ? '✓ Nice — ' : '✕ That was '}
-                    <strong>{entry.player}</strong>, {entry.season}.
-                  </p>
-                  <div className="hero-result-actions">
-                    <button className="hero-guess-go" onClick={another}>
-                      Try another →
-                    </button>
-                    <a className="hero-result-link" href="#/play">
-                      Full game →
-                    </a>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="hero-ticker rise" style={{ animationDelay: '880ms' }} aria-hidden="true">
-        <div className="hero-ticker-track">
-          {ticker.map((item, i) => (
-            <span key={i} className={`hero-ticker-item ${item.status}`}>
-              {item.text}
+        <div className="hero-statline glass-strong rise" style={{ animationDelay: '460ms' }}>
+          <div className="hero-statline-head">
+            <span className="label">
+              {SPORT_LABEL[entry.sport]} · {entry.season}
             </span>
-          ))}
+            <span className="label hero-statline-status">
+              {status === 'idle' ? '▸ auto-rotating' : revealed ? 'revealed' : 'your move'}
+            </span>
+          </div>
+
+          <div className="hero-stats" key={entry.id}>
+            {entry.line.slice(0, 5).map((c, i) => (
+              <div className="hero-stat" style={{ animationDelay: `${i * 70}ms` }} key={c.label}>
+                <span className="hero-stat-value chrome">{c.value}</span>
+                <span className="hero-stat-label">{c.label}</span>
+              </div>
+            ))}
+          </div>
+
+          <div className="hero-reveal-name" aria-live="polite">
+            {revealed ? (
+              <span className="chrome">
+                {status === 'won' ? '✓ ' : ''}
+                {entry.player}
+              </span>
+            ) : (
+              <span className="hero-reveal-placeholder">? ? ?</span>
+            )}
+          </div>
+
+          {!revealed ? (
+            <form
+              className={`hero-form ${shake ? 'shake' : ''}`}
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (status === 'idle') {
+                  engage();
+                } else {
+                  submit();
+                }
+              }}
+            >
+              <input
+                ref={inputRef}
+                className="hero-guess-input"
+                value={input}
+                onFocus={engage}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder={
+                  status === 'idle'
+                    ? 'Type a name to lock this one in…'
+                    : `Who put up this line? (${HERO_MAX_GUESSES - guesses.length} left)`
+                }
+                maxLength={40}
+                autoComplete="off"
+                aria-label="Your guess"
+              />
+              <button className="hero-guess-go" type="submit" disabled={status === 'playing' && !input.trim()}>
+                {status === 'idle' ? 'Play' : 'Guess'}
+              </button>
+            </form>
+          ) : (
+            <div className="hero-result">
+              <p>
+                {status === 'won'
+                  ? `Nailed it in ${guesses.length}.`
+                  : `That was ${entry.player}, ${entry.season}.`}
+              </p>
+              <div className="hero-result-actions">
+                <button className="hero-guess-go" onClick={another}>
+                  Try another →
+                </button>
+                <a className="hero-result-link" href="#/play">
+                  Full game →
+                </a>
+              </div>
+            </div>
+          )}
+
+          {guesses.length > 0 && !revealed && (
+            <div className="hero-guess-chips">
+              {guesses.map((g, i) => (
+                <span key={i} className="wrong">
+                  {g}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="hero-progress rise" style={{ animationDelay: '600ms' }}>
+          <span className="glass-pill hero-chip">
+            <span className={profile.currentStreak > 0 ? 'lit' : ''}>🔥</span> {profile.currentStreak} day streak
+          </span>
+          <span className="glass-pill hero-chip">
+            {tier.name} · {profile.xp.toLocaleString()} XP
+          </span>
+          <span className="glass-pill hero-chip">🏅 {profile.badges.length}/8 badges</span>
+          <a className="hero-cta-primary hero-progress-cta" href="#/play">
+            ▶ Play StatLine
+          </a>
         </div>
       </div>
+
+      <a className="hero-scrollcue" href="#engine" aria-label="Scroll to how it works">
+        <span>how it stays honest</span>
+        <span className="hero-scrollcue-arrow">↓</span>
+      </a>
     </header>
   );
 }

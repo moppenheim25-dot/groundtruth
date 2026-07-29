@@ -2,18 +2,21 @@ import { useEffect, useState } from 'react';
 import { Hero } from './components/hero/Hero';
 import { AgentConsole } from './components/console/AgentConsole';
 import { StatLineGame } from './components/game/StatLineGame';
+import { Reveal } from './components/motion/Reveal';
+import { CountStat } from './components/motion/CountStat';
+import { statlines } from '../data/statlines';
 import './app.css';
 
 const METHOD_STEPS = [
   {
     n: '01',
     title: 'Fetch, never recall',
-    body: 'The agent is forbidden from answering out of model memory. It plans MLB Stats API calls — player search, season lines, standings, leaders — and answers only from what comes back.',
+    body: 'The agent is forbidden from answering out of model memory. It calls real sports APIs — player search, season lines, standings, leaders — and answers only from what comes back.',
   },
   {
     n: '02',
     title: 'Draft, then audit',
-    body: 'The first answer is treated as a suspect draft. A second pass extracts every numeric claim and hunts for it in the raw payloads — the same JSON you can open in the console above.',
+    body: 'The first answer is treated as a suspect draft. A second pass extracts every numeric claim and hunts for it in the raw payloads — the same data behind every card in the game.',
   },
   {
     n: '03',
@@ -23,9 +26,11 @@ const METHOD_STEPS = [
   {
     n: '04',
     title: 'Measured, not vibes',
-    body: 'A grounded eval harness runs the full pipeline against questions with curl-verified answers from completed seasons, and reports accuracy as a number — because “it seems right” is exactly the problem.',
+    body: 'A grounded eval harness runs the full pipeline against questions with curl-verified answers, and reports accuracy as a number — because “it seems right” is exactly the problem.',
   },
 ];
+
+const SPORT_COUNT = new Set(statlines.map((s) => s.sport)).size;
 
 function useHashRoute(): string {
   const [route, setRoute] = useState(() => window.location.hash);
@@ -45,7 +50,7 @@ function PlayPage() {
     <div className="play-page">
       <nav className="play-nav" aria-label="Game navigation">
         <a className="play-back" href="#/">
-          ← Ground<em>Truth</em>
+          ← Ground<em className="chrome">Truth</em>
         </a>
         <span className="label">StatLine</span>
       </nav>
@@ -66,41 +71,56 @@ function LandingPage() {
       <Hero />
       <main>
         <section id="engine" className="engine-intro" aria-label="The engine behind the game">
-          <span className="label">The engine</span>
-          <h2>
-            The game is fun. The reason to trust it is the AI underneath.
-          </h2>
-          <p>
-            Every stat line in StatLine is fetched from a real sports API and checked before it
-            ships. The same verification loop powers a live baseball agent: ask it anything, and it
-            answers only from source data — marking every number{' '}
-            <strong className="v">verified</strong>, <strong className="c">corrected</strong>, or{' '}
-            <strong className="k">struck out</strong>. That's the engineering the game is built on.
-          </p>
+          <Reveal>
+            <span className="label">The engine</span>
+            <h2 className="chrome">The game is fun. The reason to trust it is the AI underneath.</h2>
+          </Reveal>
+          <Reveal delay={120}>
+            <p>
+              Every stat line is fetched from a real sports API and checked before it ships. The
+              same verification loop powers a live agent: ask it anything, and it answers only from
+              source data — marking every number <strong className="v">verified</strong>,{' '}
+              <strong className="c">corrected</strong>, or <strong className="k">struck out</strong>.
+            </p>
+          </Reveal>
+
+          <Reveal delay={200}>
+            <div className="countband">
+              <CountStat value={SPORT_COUNT} label="sports" />
+              <CountStat value={statlines.length} label="verified stat lines" />
+              <CountStat value={16} label="graded eval questions" />
+            </div>
+          </Reveal>
         </section>
 
-        <AgentConsole />
+        <Reveal>
+          <AgentConsole />
+        </Reveal>
 
         <section id="method" className="method" aria-label="How GroundTruth works">
-          <h2>No trust. Only receipts.</h2>
+          <Reveal>
+            <h2>No trust. Only receipts.</h2>
+          </Reveal>
           <div className="method-grid">
-            {METHOD_STEPS.map((s) => (
-              <article key={s.n} className="method-card">
-                <span className="method-num">{s.n}</span>
-                <h3>{s.title}</h3>
-                <p>{s.body}</p>
-              </article>
+            {METHOD_STEPS.map((s, i) => (
+              <Reveal key={s.n} delay={i * 90}>
+                <article className="method-card glass-card">
+                  <span className="method-num chrome">{s.n}</span>
+                  <h3>{s.title}</h3>
+                  <p>{s.body}</p>
+                </article>
+              </Reveal>
             ))}
           </div>
         </section>
 
         <section id="eval" className="evalband" aria-label="Evaluation">
-          <div className="evalband-inner">
-            <h2>Graded in public</h2>
+          <Reveal className="evalband-inner">
+            <h2 className="chrome">Graded in public</h2>
             <p>
-              16 questions, every expected answer curl-verified against the MLB Stats API before
-              the harness ever ran. Accuracy lands in <code>eval/results.json</code> — checked
-              into the repo, not a marketing claim.
+              Every expected answer was verified against a real sports API before the harness ever
+              ran. Accuracy lands in <code>eval/results.json</code> — checked into the repo, not a
+              marketing claim.
             </p>
             <a
               className="glass-pill evalband-link"
@@ -110,7 +130,7 @@ function LandingPage() {
             >
               Read the harness →
             </a>
-          </div>
+          </Reveal>
         </section>
       </main>
 

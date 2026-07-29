@@ -1,24 +1,39 @@
 :root {
-  /* Broadcast dark — deep charcoal with a blue cast, one electric signal accent */
-  --color-bg: #07090d;
-  --color-bg-raise: #0b0e14;
-  --color-surface: #10141c;
-  --color-surface-2: #161b26;
-  --color-line: #232a38;
-  --color-line-bright: #313a4d;
+  /* Light chrome-glass — white/gray only, no neon.
+     Semantic token NAMES are kept (verified/flag/killed) but re-skinned to
+     grayscale so existing components inherit the new look without renames. */
+  --color-bg: #e9ebf0;
+  --color-bg-raise: #f3f5f8;
+  --color-surface: #ffffff;
+  --color-surface-2: #eceff4;
+  --color-line: #d6dae2;
+  --color-line-bright: #c1c6d0;
 
-  --color-text: #e8ecf3;
-  --color-text-dim: #93a0b4;
-  --color-text-faint: #5c6880;
+  --color-text: #14161c;
+  --color-text-dim: #4c5260;
+  --color-text-faint: #868d9b;
 
-  /* Signal palette — semantic, not decorative */
-  --color-verified: #2de28a;      /* every checked number */
-  --color-verified-dim: rgba(45, 226, 138, 0.14);
-  --color-flag: #ffb224;          /* corrected claims */
-  --color-flag-dim: rgba(255, 178, 36, 0.14);
-  --color-killed: #ff5d5d;        /* unsupported claims, struck out */
-  --color-killed-dim: rgba(255, 93, 93, 0.12);
+  /* verified = ink (also the primary action); corrected = mid steel;
+     struck = light steel (the strikethrough carries the meaning). */
+  --color-verified: #16181f;
+  --color-verified-dim: rgba(20, 22, 28, 0.07);
+  --color-flag: #767d8c;
+  --color-flag-dim: rgba(118, 125, 140, 0.13);
+  --color-killed: #a9afba;
+  --color-killed-dim: rgba(169, 175, 186, 0.16);
   --color-accent: var(--color-verified);
+  --color-on-accent: #ffffff;
+
+  /* polished-steel gradient for shiny display type */
+  --chrome-gradient: linear-gradient(
+    176deg,
+    #b4bac6 0%,
+    #f2f4f8 17%,
+    #6c7280 41%,
+    #c0c5cf 57%,
+    #4a4f5b 78%,
+    #d2d6de 100%
+  );
 
   --font-display: 'Anton', 'Arial Narrow', sans-serif;
   --font-body: 'Archivo', system-ui, sans-serif;
@@ -38,6 +53,8 @@
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-snap: cubic-bezier(0.6, 0, 0.2, 1);
 
-  --radius-card: 10px;
+  --radius-card: 18px;
   --radius-pill: 999px;
+
+  --shadow-lift: 0 14px 40px -18px rgba(22, 28, 48, 0.35);
 }
