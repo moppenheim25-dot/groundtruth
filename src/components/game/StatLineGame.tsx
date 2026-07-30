@@ -3,6 +3,7 @@ import { statlines } from '../../../data/statlines';
 import { StatCard } from '../card/StatCard';
 import { ProfileHud } from './ProfileHud';
 import { BadgeToast } from './BadgeToast';
+import { FlowButton } from '../ui/FlowButton';
 import { useGameProfile } from '../../hooks/useGameProfile';
 import { dateKey } from '../../lib/profile';
 import { isCorrect } from '../../lib/statline';
@@ -310,9 +311,7 @@ export function StatLineGame() {
                   <span className="hud-flame lit">🔥</span> {profile.currentStreak}-day streak ·
                   next card in {hoursToMidnight()}
                 </p>
-                <button className="glass-pill game-btn" onClick={() => setMode('endless')}>
-                  Keep playing — Endless →
-                </button>
+                <FlowButton text="Keep playing — Endless" onClick={() => setMode('endless')} />
               </div>
             ) : (
               <>
@@ -373,18 +372,10 @@ export function StatLineGame() {
                       {earned > 0 && <em className="game-earned"> +{earned} pts</em>}
                     </p>
                     <div className="game-result-actions">
-                      <button className="glass-pill game-btn" onClick={share}>
-                        {copied ? 'Copied ✓' : 'Share result'}
-                      </button>
-                      {mode === 'endless' && (
-                        <button className="glass-pill game-btn" onClick={next}>
-                          Next card →
-                        </button>
-                      )}
+                      <FlowButton text={copied ? 'Copied ✓' : 'Share result'} onClick={share} />
+                      {mode === 'endless' && <FlowButton text="Next card" onClick={next} />}
                       {mode === 'daily' && (
-                        <button className="glass-pill game-btn" onClick={() => setMode('endless')}>
-                          Play Endless →
-                        </button>
+                        <FlowButton text="Play Endless" onClick={() => setMode('endless')} />
                       )}
                     </div>
                   </div>

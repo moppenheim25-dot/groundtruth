@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { statlines } from '../../../data/statlines';
 import { NeatBackground } from './NeatBackground';
+import { FlowButton } from '../ui/FlowButton';
 import { useGameProfile } from '../../hooks/useGameProfile';
 import { isCorrect } from '../../lib/statline';
 import { tierForXp } from '../../lib/profile';
@@ -189,9 +190,7 @@ export function Hero() {
                   : `That was ${entry.player}, ${entry.season}.`}
               </p>
               <div className="hero-result-actions">
-                <button className="hero-guess-go" onClick={another}>
-                  Try another →
-                </button>
+                <FlowButton text="Try another" onClick={another} />
                 <a className="hero-result-link" href="#/play">
                   Full game →
                 </a>
@@ -218,9 +217,12 @@ export function Hero() {
             {tier.name} · {profile.xp.toLocaleString()} XP
           </span>
           <span className="glass-pill hero-chip">🏅 {profile.badges.length}/8 badges</span>
-          <a className="hero-cta-primary hero-progress-cta" href="#/play">
-            ▶ Play StatLine
-          </a>
+          <FlowButton
+            text="Play StatLine"
+            onClick={() => {
+              window.location.hash = '/play';
+            }}
+          />
         </div>
       </div>
 
