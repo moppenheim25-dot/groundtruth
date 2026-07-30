@@ -13,6 +13,8 @@ interface StatCardProps {
   jersey?: string | null;
   /** Hero teaser: flip to the reveal side on hover instead of on solve. */
   revealOnHover?: boolean;
+  /** Revealed by a *correct* guess — plays the shimmer-sweep + pop reward. */
+  solved?: boolean;
 }
 
 const SPORT_LABEL: Record<Sport, string> = { nba: 'NBA', nfl: 'NFL', mlb: 'MLB' };
@@ -27,6 +29,7 @@ export function StatCard({
   position,
   jersey,
   revealOnHover = false,
+  solved = false,
 }: StatCardProps) {
   const tiltRef = useRef<HTMLDivElement>(null);
   const reduced =
@@ -92,7 +95,10 @@ export function StatCard({
   );
 
   return (
-    <div className={`card-scene ${revealOnHover ? 'hoverflip' : ''}`} data-sport={sport}>
+    <div
+      className={`card-scene ${revealOnHover ? 'hoverflip' : ''} ${solved ? 'solved' : ''}`.trim()}
+      data-sport={sport}
+    >
       <div className="card-tilt" ref={tiltRef} onPointerMove={onMove} onPointerLeave={onLeave}>
         <div className={`card-flip ${revealed ? 'flipped' : ''}`}>{faces}</div>
       </div>

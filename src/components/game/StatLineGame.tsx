@@ -4,6 +4,7 @@ import { statlines } from '../../../data/statlines';
 import { StatCard } from '../card/StatCard';
 import { ProfileHud } from './ProfileHud';
 import { BadgeToast } from './BadgeToast';
+import { EarnedPoints } from './EarnedPoints';
 import { DynamicButton } from '../ui/DynamicButton';
 import { useGameProfile } from '../../hooks/useGameProfile';
 import { dateKey, tierForXp } from '../../lib/profile';
@@ -293,6 +294,7 @@ export function StatLineGame() {
               season={entry.season}
               line={entry.line}
               revealed={revealed}
+              solved={status === 'won'}
               player={entry.player}
               team={entry.team}
               position={entry.position}
@@ -400,7 +402,12 @@ export function StatLineGame() {
                       <span className={`game-grade ${status}`}>{grade}</span>
                       {status === 'won' ? ' Called it — ' : ' That was '}
                       <strong>{entry.player}</strong>.
-                      {earned > 0 && <em className="game-earned"> +{earned} pts</em>}
+                      {earned > 0 && (
+                        <EarnedPoints
+                          key={`${entry.player}-${entry.season}-${guesses.length}`}
+                          points={earned}
+                        />
+                      )}
                     </p>
                     <div className="game-result-actions">
                       <DynamicButton

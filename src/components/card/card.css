@@ -37,6 +37,64 @@
   transform: rotateY(180deg);
 }
 
+/* ---- solve reward ----
+   A correct guess lands as a scale punch on the scene plus a light sweep across
+   the revealed face, timed to arrive just as the 0.7s flip settles. Monochrome,
+   and transform/opacity only so it stays on the compositor. The punch lives on
+   .card-scene because .card-tilt already owns a transform (pointer tilt). */
+.card-scene.solved {
+  animation: cardSolvePop 620ms var(--ease-out-expo) 380ms both;
+}
+
+.card-scene.solved .card-back::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 3;
+  background: linear-gradient(
+    105deg,
+    transparent 38%,
+    color-mix(in srgb, var(--color-surface) 78%, transparent) 50%,
+    transparent 62%
+  );
+  animation: cardSolveSweep 820ms var(--ease-out-expo) 460ms both;
+}
+
+@keyframes cardSolvePop {
+  0% {
+    transform: scale(1);
+  }
+  38% {
+    transform: scale(1.045);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes cardSolveSweep {
+  from {
+    opacity: 0;
+    transform: translateX(-115%);
+  }
+  35% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(115%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-scene.solved,
+  .card-scene.solved .card-back::after {
+    animation: none;
+  }
+}
+
 .card-face {
   position: absolute;
   inset: 0;

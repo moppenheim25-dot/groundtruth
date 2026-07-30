@@ -429,6 +429,28 @@
 
 .game-grade.won {
   color: var(--color-verified);
+  /* Stamps in oversized and settles — the grade is the headline of a solve. */
+  animation: gradeStamp 520ms var(--ease-out-expo) 120ms both;
+}
+
+@keyframes gradeStamp {
+  from {
+    opacity: 0;
+    transform: scale(2.1);
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .game-grade.won {
+    animation: none;
+  }
 }
 .game-grade.lost {
   color: var(--color-killed);
