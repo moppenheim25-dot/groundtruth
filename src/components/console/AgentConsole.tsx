@@ -95,8 +95,9 @@ export function AgentConsole() {
       <div className="console-controls">
         {replays.length === 0 && (
           <p className="console-empty">
-            No recorded runs in this build yet — run <code>npm run record</code> with an
-            Anthropic key to capture real agent runs, or use live mode below.
+            {liveAvailable
+              ? 'Recorded runs aren’t bundled into this build. Ask a question below to watch the pipeline run live.'
+              : 'Recorded runs aren’t bundled into this build. Run the project locally with an Anthropic key to watch the pipeline work end to end.'}
           </p>
         )}
         {replays.map((run) => (
