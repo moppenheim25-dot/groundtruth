@@ -275,7 +275,7 @@ const MISS_COST = 4;
 const DELTA_CLAMP = 10;
 /**
  * Passing an already-clean report earns as much as catching one error. Without
- * this, the correct call on a clean Dynasty report scores zero and the tier
+ * this, the correct call on a clean Final Edition report scores zero and the tier
  * quietly teaches you to flag something regardless.
  */
 const CLEAN_BILL_GAIN = 3;
