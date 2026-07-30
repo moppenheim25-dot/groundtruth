@@ -1,8 +1,14 @@
 name: Deploy to GitHub Pages
 
 # Static build only. The Express server in server/ is deliberately NOT deployed:
-# it is the only thing that would need an Anthropic key, and the public site runs
-# entirely on committed replay data with zero API calls.
+# it is the only thing that would need an Anthropic key, so the published site
+# makes zero API calls and costs nothing to run.
+#
+# Both games are fully playable this way — the dataset is compiled into the
+# bundle at build time. The agent console is the part that degrades: it replays
+# runs from data/replays/, which is currently empty, so it renders an honest
+# "nothing recorded yet" state rather than a staged transcript. Running
+# `npm run record` with a key and committing the result is what lights it up.
 
 on:
   push:
