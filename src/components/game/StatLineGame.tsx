@@ -106,6 +106,15 @@ export function StatLineGame() {
   const diffMeta = DIFFICULTIES.find((d) => d.key === activeDifficulty) ?? DIFFICULTIES[0];
   const isTimed = mode === 'endless' && timed;
 
+  // Expert drops the house lights. The flag lives on <body> because the page
+  // shell (.play-page) is owned by App, not this component — and the whole
+  // surface, not just the game, is what changes.
+  useEffect(() => {
+    if (activeDifficulty !== 'expert') return;
+    document.body.setAttribute('data-intensity', 'expert');
+    return () => document.body.removeAttribute('data-intensity');
+  }, [activeDifficulty]);
+
   // Everything that selects a different card identifies a round. Resetting
   // during render rather than in an effect matters: `entry` is a useMemo that
   // updates the instant `cursor` moves, so an effect-based reset leaves one

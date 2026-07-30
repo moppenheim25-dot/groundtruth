@@ -51,6 +51,94 @@
   width: 100%;
 }
 
+/* ------------------------- expert: lights down ----------------------------
+   Picking Expert re-skins the play surface dark. Because the design is
+   token-driven, overriding the tokens on .play-page re-themes the HUD, panels,
+   pickers, buttons and type in one place — no per-component dark variants.
+   Set by StatLineGame via <body data-intensity="expert">. */
+body[data-intensity='expert'] .play-page {
+  --color-bg: #0d0f13;
+  --color-bg-raise: #151920;
+  --color-surface: #191d25;
+  --color-surface-2: #212630;
+  --color-line: #2b313c;
+  --color-line-bright: #3b4250;
+
+  --color-text: #eef1f6;
+  --color-text-dim: #a8b0bd;
+  --color-text-faint: #767e8c;
+
+  /* Accent inverts so filled buttons stay legible: light pill, dark label. */
+  --color-verified: #eef1f6;
+  --color-verified-dim: rgba(238, 241, 246, 0.1);
+  --color-on-accent: #0d0f13;
+  --color-warm: #eef1f6;
+  --color-warm-soft: #a8b0bd;
+  --color-warm-dim: rgba(238, 241, 246, 0.12);
+
+  background:
+    radial-gradient(58% 34% at 50% 30%, rgba(255, 255, 255, 0.07), transparent 70%),
+    linear-gradient(180deg, #0d0f13, #07080b);
+
+  /* Re-declare `color` here, not just the token. `body` sets color from
+     --color-text, and inherited values carry the parent's *computed* colour —
+     they do not re-resolve against this scope's override. Without this line,
+     anything that never sets its own colour (section headings, picker labels)
+     keeps body's ink and disappears against the dark. */
+  color: var(--color-text);
+}
+
+/* The card is deliberately hardcoded light — it is a physical object, and on a
+   dark stage it reads as spotlit. But it pulls --color-text for its stat values,
+   so those must be pinned back to ink or the numbers vanish into the stock. */
+body[data-intensity='expert'] .card-scene {
+  --color-text: #14161c;
+  --color-text-dim: #4c5260;
+  --color-text-faint: #868d9b;
+  --color-line: #d6dae2;
+  --color-warm: #16181f;
+  /* Same reason as above — makes the card a self-contained light island so any
+     text that doesn't set its own colour stays ink rather than inheriting the
+     page's light type onto white stock. */
+  color: var(--color-text);
+}
+
+/* Throw an actual pool of light behind the card. */
+body[data-intensity='expert'] .card-scene .card-face {
+  box-shadow:
+    0 40px 90px -30px rgba(0, 0, 0, 0.85),
+    0 0 70px -10px rgba(255, 255, 255, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+/* Ambient wash was graphite-on-light; invert it to a faint glow on black. */
+body[data-intensity='expert'] .play-aura {
+  background:
+    radial-gradient(36% 42% at 84% 8%, rgba(238, 241, 246, 0.09), transparent 62%),
+    radial-gradient(42% 48% at 10% 72%, rgba(168, 176, 189, 0.07), transparent 64%),
+    radial-gradient(32% 36% at 64% 100%, rgba(238, 241, 246, 0.06), transparent 60%);
+}
+
+/* Ease the swap so it reads as the lights dimming, not a hard cut. */
+.play-page,
+.play-page .hud,
+.play-page .game-recap,
+.play-page .game-panel {
+  transition:
+    background-color 480ms var(--ease-out-expo),
+    border-color 480ms var(--ease-out-expo),
+    color 480ms var(--ease-out-expo);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .play-page,
+  .play-page .hud,
+  .play-page .game-recap,
+  .play-page .game-panel {
+    transition-duration: 1ms;
+  }
+}
+
 /* gradient platform header — echoes the hero's animated background */
 .play-header {
   position: relative;
