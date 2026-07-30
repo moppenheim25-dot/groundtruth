@@ -1,14 +1,32 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { statlines } from '../../../data/statlines';
 import { FlowButton } from '../ui/FlowButton';
 import { useFrontOffice } from '../../hooks/useFrontOffice';
 import { catchRate, titleForRating } from '../../lib/frontOffice';
-import { buildReport, gradeReport } from '../../lib/scouting';
+import {
+  buildReport,
+  DAILY_TIER,
+  DEFAULT_TIER,
+  gradeReport,
+  SCOUT_TIERS,
+  shareText,
+  tierConfig,
+} from '../../lib/scouting';
 import { dateKey } from '../../lib/profile';
-import type { ScoutClaim, ScoutVerdict } from '@shared/types';
+import type { ScoutClaim, ScoutTier, ScoutVerdict, Sport } from '@shared/types';
 import './frontoffice.css';
 
 type Mode = 'assignment' | 'practice';
+
+/** Time between claim verdicts resolving. Slow enough to read, quick enough not to stall. */
+const REVEAL_STEP_MS = 260;
+
+const SPORTS: Array<{ key: Sport | 'all'; label: string }> = [
+  { key: 'all', label: 'All' },
+  { key: 'nba', label: 'NBA GM' },
+  { key: 'nfl', label: 'NFL GM' },
+  { key: 'mlb', label: 'MLB GM' },
+];
 
 function dayNumber(): number {
   return Math.floor(Date.now() / 86_400_000);
@@ -22,6 +40,10 @@ function hoursToMidnight(): string {
   const h = Math.floor(mins / 60);
   const m = mins % 60;
   return h > 0 ? `${h}h ${m}m` : `${m}m`;
+}
+
+function prefersReducedMotion(): boolean {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
 /** Split the sentence so the number can be styled and struck independently of the prose. */
@@ -41,32 +63,56 @@ function ClaimSentence({ claim, reveal }: { claim: ScoutClaim; reveal: boolean }
 export function FrontOffice() {
   const { profile, recordReview } = useFrontOffice();
   const [mode, setMode] = useState<Mode>('assignment');
+  const [sport, setSport] = useState<Sport | 'all'>('all');
+  const [tier, setTier] = useState<ScoutTier>(DEFAULT_TIER);
   const [cursor, setCursor] = useState(0);
   const [flagged, setFlagged] = useState<string[]>([]);
   const [verdict, setVerdict] = useState<ScoutVerdict | null>(null);
+  const [revealed, setRevealed] = useState(0);
+  const [copied, setCopied] = useState(false);
 
   const today = dateKey();
   const doneToday = mode === 'assignment' && profile.lastAssignmentDate === today && !verdict;
 
-  const report = useMemo(() => {
-    if (statlines.length === 0) return null;
-    if (mode === 'assignment') {
-      return buildReport(statlines[dayNumber() % statlines.length], today);
-    }
-    const idx = (dayNumber() + cursor * 7 + 3) % statlines.length;
-    return buildReport(statlines[idx], `practice-${cursor}`);
-  }, [mode, cursor, today]);
+  // The daily assignment is one fixed desk for everyone; the pickers drive
+  // practice only, mirroring how StatLine's daily ignores sport/difficulty.
+  const activeTier = mode === 'assignment' ? DAILY_TIER : tier;
 
-  // Switching mode or drawing a new report starts a fresh review. Reset during
-  // render, not in an effect, so the previous verdict never paints onto the new
-  // report for a frame.
-  const reviewKey = `${mode}|${cursor}`;
+  const pool = useMemo(
+    () => (sport === 'all' ? statlines : statlines.filter((e) => e.sport === sport)),
+    [sport],
+  );
+
+  const report = useMemo(() => {
+    if (mode === 'assignment') {
+      if (statlines.length === 0) return null;
+      return buildReport(statlines[dayNumber() % statlines.length], today, DAILY_TIER);
+    }
+    if (pool.length === 0) return null;
+    const idx = (dayNumber() + cursor * 7 + 3) % pool.length;
+    return buildReport(pool[idx], `practice-${cursor}-${tier}`, tier);
+  }, [mode, cursor, today, pool, tier]);
+
+  // Any change that draws a different report starts a fresh review. Reset during
+  // render, not in an effect, so a stale verdict never paints onto the new report.
+  const reviewKey = `${mode}|${cursor}|${sport}|${tier}`;
   const [activeReview, setActiveReview] = useState(reviewKey);
   if (activeReview !== reviewKey) {
     setActiveReview(reviewKey);
     setFlagged([]);
     setVerdict(null);
+    setRevealed(0);
+    setCopied(false);
   }
+
+  // Claims resolve one at a time so the verdict lands as a sequence rather than
+  // a dump — this is Front Office's equivalent of StatLine's card flip.
+  const claimCount = report?.claims.length ?? 0;
+  useEffect(() => {
+    if (!verdict || revealed >= claimCount) return;
+    const t = window.setTimeout(() => setRevealed((n) => n + 1), REVEAL_STEP_MS);
+    return () => window.clearTimeout(t);
+  }, [verdict, revealed, claimCount]);
 
   const toggleFlag = useCallback((id: string) => {
     setFlagged((f) => (f.includes(id) ? f.filter((x) => x !== id) : [...f, id]));
@@ -76,21 +122,32 @@ export function FrontOffice() {
     if (!report || verdict) return;
     const result = gradeReport(report, flagged);
     setVerdict(result);
+    setRevealed(prefersReducedMotion() ? report.claims.length : 0);
     recordReview(result, { isDaily: mode === 'assignment', today });
   }, [report, verdict, flagged, recordReview, mode, today]);
 
+  const share = useCallback(() => {
+    if (!report || !verdict) return;
+    void navigator.clipboard.writeText(shareText(report, verdict, profile.gmRating)).then(() => {
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    });
+  }, [report, verdict, profile.gmRating]);
+
   const { title, next, progress } = titleForRating(profile.gmRating);
   const rate = catchRate(profile);
+  const cfg = tierConfig(activeTier);
 
   if (!report) {
     return (
       <section className="fo" aria-label="Front Office">
-        <p className="fo-sub">No scouting subjects available.</p>
+        <p className="fo-sub">No scouting subjects for this desk — try another sport.</p>
       </section>
     );
   }
 
   const alteredCount = report.claims.filter((c) => c.altered).length;
+  const revealDone = revealed >= report.claims.length;
 
   return (
     <section className="fo" aria-label="Front Office">
@@ -129,6 +186,39 @@ export function FrontOffice() {
           </button>
         ))}
       </div>
+
+      {mode === 'practice' && (
+        <div className="fo-setup rise" style={{ animationDelay: '110ms' }}>
+          <div className="fo-picker" role="tablist" aria-label="League">
+            {SPORTS.map((s) => (
+              <button
+                key={s.key}
+                role="tab"
+                aria-selected={sport === s.key}
+                className={`fo-chip ${sport === s.key ? 'on' : ''}`}
+                onClick={() => setSport(s.key)}
+              >
+                {s.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="fo-tiers" role="tablist" aria-label="Desk difficulty">
+            {SCOUT_TIERS.map((t) => (
+              <button
+                key={t.key}
+                role="tab"
+                aria-selected={tier === t.key}
+                className={`fo-tier ${tier === t.key ? 'on' : ''}`}
+                onClick={() => setTier(t.key)}
+              >
+                <span className="fo-tier-label">{t.label}</span>
+                <span className="fo-tier-blurb">{t.blurb}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       {doneToday ? (
         <div className="fo-recap rise" style={{ animationDelay: '160ms' }}>
@@ -174,15 +264,16 @@ export function FrontOffice() {
             <p className="fo-report-intro">{report.intro}</p>
 
             <ul className="fo-claims">
-              {report.claims.map((claim) => {
+              {report.claims.map((claim, i) => {
                 const isFlagged = flagged.includes(claim.id);
-                const state = !verdict
+                const shown = Boolean(verdict) && i < revealed;
+                const state = !shown
                   ? ''
-                  : verdict.caught.includes(claim.id)
+                  : verdict!.caught.includes(claim.id)
                     ? 'caught'
-                    : verdict.missed.includes(claim.id)
+                    : verdict!.missed.includes(claim.id)
                       ? 'missed'
-                      : verdict.falseFlags.includes(claim.id)
+                      : verdict!.falseFlags.includes(claim.id)
                         ? 'false-flag'
                         : 'clean';
                 return (
@@ -195,10 +286,10 @@ export function FrontOffice() {
                       aria-pressed={isFlagged}
                     >
                       <span className="fo-claim-mark" aria-hidden="true" />
-                      <ClaimSentence claim={claim} reveal={Boolean(verdict)} />
+                      <ClaimSentence claim={claim} reveal={shown} />
                       <span className="fo-claim-stat">{claim.statLabel}</span>
                     </button>
-                    {verdict && (
+                    {shown && (
                       <span className="fo-claim-note">
                         {state === 'caught' && 'Caught it — this figure was wrong.'}
                         {state === 'missed' && 'Missed — this went through unflagged.'}
@@ -216,8 +307,13 @@ export function FrontOffice() {
             {!verdict ? (
               <>
                 <p className="fo-panel-worth label">
-                  {mode === 'assignment' ? 'Daily assignment' : 'Practice'} ·{' '}
+                  {mode === 'assignment' ? 'Daily assignment' : cfg.label} ·{' '}
                   {report.claims.length} claims
+                </p>
+                <p className="fo-panel-brief">
+                  {report.statedErrorCount === null
+                    ? 'The desk won’t say how many are wrong. Could be none.'
+                    : `${report.statedErrorCount} of these figures ${report.statedErrorCount === 1 ? 'is' : 'are'} wrong.`}
                 </p>
                 <p className="fo-panel-hint">
                   {flagged.length === 0
@@ -230,47 +326,63 @@ export function FrontOffice() {
                 </p>
               </>
             ) : (
-              <div className="fo-verdict">
-                <p className="fo-verdict-delta">
-                  <span className={verdict.delta >= 0 ? 'up' : 'down'}>
-                    {verdict.delta >= 0 ? '+' : ''}
-                    {verdict.delta}
-                  </span>
-                  <span className="fo-verdict-delta-label">GM Rating</span>
-                </p>
-                <ul className="fo-verdict-rows">
-                  <li>
-                    <span>Caught</span>
-                    <strong>
-                      {verdict.caught.length}/{alteredCount}
-                    </strong>
-                  </li>
-                  <li>
-                    <span>Missed</span>
-                    <strong>{verdict.missed.length}</strong>
-                  </li>
-                  <li>
-                    <span>False flags</span>
-                    <strong>{verdict.falseFlags.length}</strong>
-                  </li>
-                </ul>
-                <p className="fo-verdict-line">
-                  {verdict.missed.length === 0 && verdict.falseFlags.length === 0
-                    ? 'Clean review. Nothing bad reached the war room.'
-                    : verdict.missed.length > 0
-                      ? 'A bad number made it into the file.'
-                      : 'Nothing slipped through, but you over-flagged.'}
-                </p>
-                <div className="fo-verdict-actions">
-                  <FlowButton
-                    variant="filled"
-                    text="Next report"
-                    onClick={() => {
-                      setMode('practice');
-                      setCursor((c) => c + 1);
-                    }}
-                  />
-                </div>
+              <div className={`fo-verdict ${revealDone ? 'done' : 'pending'}`}>
+                {revealDone ? (
+                  <>
+                    <p className="fo-verdict-delta">
+                      <span className={verdict.delta >= 0 ? 'up' : 'down'}>
+                        {verdict.delta >= 0 ? '+' : ''}
+                        {verdict.delta}
+                      </span>
+                      <span className="fo-verdict-delta-label">GM Rating</span>
+                    </p>
+                    <ul className="fo-verdict-rows">
+                      <li>
+                        <span>Caught</span>
+                        <strong>
+                          {verdict.caught.length}/{alteredCount}
+                        </strong>
+                      </li>
+                      <li>
+                        <span>Missed</span>
+                        <strong>{verdict.missed.length}</strong>
+                      </li>
+                      <li>
+                        <span>False flags</span>
+                        <strong>{verdict.falseFlags.length}</strong>
+                      </li>
+                    </ul>
+                    <p className="fo-verdict-line">
+                      {alteredCount === 0 && verdict.falseFlags.length === 0
+                        ? 'The report was already clean, and you said so. That is the hard call.'
+                        : verdict.missed.length === 0 && verdict.falseFlags.length === 0
+                          ? 'Clean review. Nothing bad reached the war room.'
+                          : verdict.missed.length > 0
+                            ? 'A bad number made it into the file.'
+                            : 'Nothing slipped through, but you over-flagged.'}
+                    </p>
+                    <div className="fo-verdict-actions">
+                      <FlowButton
+                        variant="filled"
+                        text="Next report"
+                        onClick={() => {
+                          setMode('practice');
+                          setCursor((c) => c + 1);
+                        }}
+                      />
+                      <FlowButton text={copied ? 'Copied ✓' : 'Share result'} onClick={share} />
+                    </div>
+                  </>
+                ) : (
+                  <p className="fo-verdict-checking">
+                    Checking against the source
+                    <span className="fo-verdict-dots" aria-hidden="true">
+                      <i />
+                      <i />
+                      <i />
+                    </span>
+                  </p>
+                )}
               </div>
             )}
           </aside>

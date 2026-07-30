@@ -114,6 +114,9 @@ export interface ScoutClaim {
   altered: boolean;
 }
 
+/** Desk difficulty. Named for the job, not the setting. */
+export type ScoutTier = 'film-room' | 'part-time' | 'full-time' | 'dynasty';
+
 export interface ScoutingReport {
   id: string;
   entryId: string;
@@ -125,6 +128,13 @@ export interface ScoutingReport {
   /** Prose framing around the claims — never contains numbers. */
   intro: string;
   claims: ScoutClaim[];
+  tier: ScoutTier;
+  /**
+   * How many figures the desk says are wrong, or null when the tier withholds
+   * it. Withholding is the real difficulty lever: a known count turns the
+   * report into a constraint puzzle, an unknown one makes it a judgement call.
+   */
+  statedErrorCount: number | null;
 }
 
 export interface ScoutVerdict {

@@ -7,11 +7,94 @@
  * `altered: true`, so the UI can never present an invented figure as fact.
  */
 
-import type { ScoutClaim, ScoutVerdict, ScoutingReport, StatLineEntry } from '@shared/types';
+import type {
+  ScoutClaim,
+  ScoutTier,
+  ScoutVerdict,
+  ScoutingReport,
+  StatLineEntry,
+} from '@shared/types';
 
-/** Claims per report, and how many of them get corrupted. */
-const CLAIMS_PER_REPORT = 6;
-const ALTERED_PER_REPORT = 2;
+export interface ScoutTierConfig {
+  key: ScoutTier;
+  label: string;
+  blurb: string;
+  /** Upper bound; the real count is capped by how many stats the sport carries. */
+  claims: number;
+  minErrors: number;
+  maxErrors: number;
+  /** False on the harder desks, where you are not told how many figures are wrong. */
+  statesErrorCount: boolean;
+  /** Fractional range a corrupted figure drifts from the truth. */
+  driftMin: number;
+  driftMax: number;
+  /** Scales the rating swing — harder desks move your standing further. */
+  ratingMult: number;
+}
+
+/**
+ * NBA and MLB entries carry exactly 6 usable stats and NFL only 4–5, so claim
+ * count is a weak lever. Difficulty comes from drift size, the error range, and
+ * — above all — whether the count is disclosed.
+ */
+export const SCOUT_TIERS: ScoutTierConfig[] = [
+  {
+    key: 'film-room',
+    label: 'Film Room',
+    blurb: 'Two obvious errors, and we tell you',
+    claims: 5,
+    minErrors: 2,
+    maxErrors: 2,
+    statesErrorCount: true,
+    driftMin: 0.25,
+    driftMax: 0.4,
+    ratingMult: 1,
+  },
+  {
+    key: 'part-time',
+    label: 'Part-time',
+    blurb: 'Two errors, harder to spot',
+    claims: 6,
+    minErrors: 2,
+    maxErrors: 2,
+    statesErrorCount: true,
+    driftMin: 0.15,
+    driftMax: 0.25,
+    ratingMult: 1.3,
+  },
+  {
+    key: 'full-time',
+    label: 'Full-time',
+    blurb: 'Subtle drift. Count withheld',
+    claims: 6,
+    minErrors: 1,
+    maxErrors: 3,
+    statesErrorCount: false,
+    driftMin: 0.08,
+    driftMax: 0.15,
+    ratingMult: 1.7,
+  },
+  {
+    key: 'dynasty',
+    label: 'Dynasty GM',
+    blurb: 'Some reports are already clean',
+    claims: 6,
+    minErrors: 0,
+    maxErrors: 3,
+    statesErrorCount: false,
+    driftMin: 0.05,
+    driftMax: 0.1,
+    ratingMult: 2.2,
+  },
+];
+
+export const DEFAULT_TIER: ScoutTier = 'part-time';
+/** The daily assignment is one fixed desk for everyone, like StatLine's daily. */
+export const DAILY_TIER: ScoutTier = 'part-time';
+
+export function tierConfig(key: ScoutTier): ScoutTierConfig {
+  return SCOUT_TIERS.find((t) => t.key === key) ?? SCOUT_TIERS[1];
+}
 
 /* ------------------------------ deterministic ----------------------------- */
 
@@ -94,13 +177,13 @@ function corruptible(raw: string): boolean {
  * challenge is that a plausible hallucination reads exactly like a fact.
  * Preserves the source formatting (decimal places, leading dot).
  */
-function corrupt(raw: string, rand: () => number): string {
+function corrupt(raw: string, rand: () => number, cfg: ScoutTierConfig): string {
   const leadingDot = raw.startsWith('.');
   const numeric = Number(raw.replace(/^\./, '0.'));
   if (!Number.isFinite(numeric) || numeric === 0) return raw;
 
   const decimals = raw.includes('.') ? (raw.split('.')[1]?.length ?? 0) : 0;
-  const magnitude = 0.08 + rand() * 0.17; // 8–25% off
+  const magnitude = cfg.driftMin + rand() * (cfg.driftMax - cfg.driftMin);
   const direction = rand() < 0.5 ? -1 : 1;
   let next = numeric * (1 + direction * magnitude);
   if (next < 0) next = numeric * (1 - magnitude);
@@ -128,25 +211,34 @@ function shuffled(n: number, rand: () => number): number[] {
   return idx;
 }
 
-export function buildReport(entry: StatLineEntry, seed: string): ScoutingReport {
-  const rand = rng(hashString(`${entry.id}|${seed}`));
+export function buildReport(
+  entry: StatLineEntry,
+  seed: string,
+  tier: ScoutTier = DEFAULT_TIER,
+): ScoutingReport {
+  const cfg = tierConfig(tier);
+  const rand = rng(hashString(`${entry.id}|${seed}|${tier}`));
 
   const usable = entry.line.filter((cell) => TEMPLATES[cell.label] && cell.value.trim() !== '');
   const order = shuffled(usable.length, rand);
-  const chosen = order.slice(0, Math.min(CLAIMS_PER_REPORT, usable.length)).map((i) => usable[i]);
+  const chosen = order.slice(0, Math.min(cfg.claims, usable.length)).map((i) => usable[i]);
 
   // Decide which claims get corrupted before building any of them, drawing only
   // from the ones a corruption can actually change.
   const targets = shuffled(chosen.length, rand).filter((i) =>
     corruptible(displayValue(chosen[i].label, chosen[i].value)),
   );
-  const alterCount = Math.min(ALTERED_PER_REPORT, Math.max(1, chosen.length - 1), targets.length);
+  const spread = cfg.maxErrors - cfg.minErrors;
+  const wanted = cfg.minErrors + (spread > 0 ? Math.floor(rand() * (spread + 1)) : 0);
+  // Never corrupt every claim — a report with nothing true left is not a
+  // judgement call, it is a trick.
+  const alterCount = Math.min(wanted, Math.max(0, chosen.length - 1), targets.length);
   const alterAt = new Set(targets.slice(0, alterCount));
 
   const claims: ScoutClaim[] = chosen.map((cell, i) => {
     const trueShown = displayValue(cell.label, cell.value);
     const shouldAlter = alterAt.has(i);
-    const shownValue = shouldAlter ? corrupt(trueShown, rand) : trueShown;
+    const shownValue = shouldAlter ? corrupt(trueShown, rand, cfg) : trueShown;
     return {
       id: `${entry.id}-${cell.label.replace(/[^A-Za-z0-9]/g, '')}`,
       template: pick(TEMPLATES[cell.label], rand),
@@ -160,7 +252,7 @@ export function buildReport(entry: StatLineEntry, seed: string): ScoutingReport 
   });
 
   return {
-    id: `${entry.id}|${seed}`,
+    id: `${entry.id}|${seed}|${tier}`,
     entryId: entry.id,
     player: entry.player,
     sport: entry.sport,
@@ -169,6 +261,8 @@ export function buildReport(entry: StatLineEntry, seed: string): ScoutingReport 
     position: entry.position,
     intro: pick(INTROS, rand),
     claims,
+    tier,
+    statedErrorCount: cfg.statesErrorCount ? claims.filter((c) => c.altered).length : null,
   };
 }
 
@@ -179,6 +273,12 @@ const CATCH_GAIN = 3;
 const FALSE_FLAG_COST = 2;
 const MISS_COST = 4;
 const DELTA_CLAMP = 10;
+/**
+ * Passing an already-clean report earns as much as catching one error. Without
+ * this, the correct call on a clean Dynasty report scores zero and the tier
+ * quietly teaches you to flag something regardless.
+ */
+const CLEAN_BILL_GAIN = 3;
 
 export function gradeReport(report: ScoutingReport, flagged: string[]): ScoutVerdict {
   const flags = new Set(flagged);
@@ -193,8 +293,16 @@ export function gradeReport(report: ScoutingReport, flagged: string[]): ScoutVer
     else if (isFlagged) falseFlags.push(claim.id);
   }
 
-  const raw = caught.length * CATCH_GAIN - falseFlags.length * FALSE_FLAG_COST - missed.length * MISS_COST;
-  const delta = Math.max(-DELTA_CLAMP, Math.min(DELTA_CLAMP, raw));
+  const wasClean = report.claims.every((c) => !c.altered);
+  const base =
+    wasClean && falseFlags.length === 0
+      ? CLEAN_BILL_GAIN
+      : caught.length * CATCH_GAIN -
+        falseFlags.length * FALSE_FLAG_COST -
+        missed.length * MISS_COST;
+
+  const scaled = Math.round(base * tierConfig(report.tier).ratingMult);
+  const delta = Math.max(-DELTA_CLAMP, Math.min(DELTA_CLAMP, scaled));
   const correct = report.claims.length - falseFlags.length - missed.length;
   return {
     caught,
@@ -203,4 +311,29 @@ export function gradeReport(report: ScoutingReport, flagged: string[]): ScoutVer
     delta,
     accuracy: report.claims.length === 0 ? 0 : correct / report.claims.length,
   };
+}
+
+/* ---------------------------------- share --------------------------------- */
+
+/**
+ * Same square vocabulary as StatLine's share grid so the two modes read as one
+ * game: green good, red bad, plus amber for a flag on a figure that was fine.
+ */
+export function shareText(report: ScoutingReport, verdict: ScoutVerdict, rating: number): string {
+  const squares = report.claims
+    .map((c) => {
+      if (verdict.caught.includes(c.id)) return '🟩';
+      if (verdict.missed.includes(c.id)) return '🟥';
+      if (verdict.falseFlags.includes(c.id)) return '🟨';
+      return '⬜';
+    })
+    .join('');
+  const delta = `${verdict.delta >= 0 ? '+' : ''}${verdict.delta}`;
+  const desk = `${report.sport.toUpperCase()} · ${tierConfig(report.tier).label}`;
+  return [
+    `GroundTruth Front Office — ${desk}`,
+    `${squares}  ${delta} → ${rating} GM`,
+    `${verdict.caught.length} caught · ${verdict.missed.length} missed · ${verdict.falseFlags.length} false flags`,
+    'Catch the hallucination before you sign off: ',
+  ].join('\n');
 }

@@ -124,128 +124,38 @@
   text-shadow: 0 1px 26px rgba(246, 240, 238, 0.5);
 }
 
-/* ------------------------- living stat-line panel ------------------------- */
-.hero-statline {
-  width: 100%;
-  max-width: 40rem;
-  padding: clamp(1.2rem, 3vw, 2rem);
-  display: flex;
-  flex-direction: column;
-  gap: 1.1rem;
+/* Sits under the headline — one sentence covering both modes. */
+.hero-sub {
+  max-width: 46rem;
+  margin: 0;
+  font-size: clamp(1rem, 0.95rem + 0.35vw, 1.2rem);
+  line-height: 1.55;
+  color: #2b3039;
+  text-shadow: 0 1px 18px rgba(246, 240, 238, 0.55);
 }
 
-.hero-statline-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.hero-statline-status {
-  color: var(--color-text-dim);
-}
-
-.hero-stats {
+.hero-cta-row {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: clamp(1rem, 4vw, 2.6rem);
-}
-
-.hero-stat {
-  display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 0.2rem;
-  animation: statRoll 0.7s var(--ease-out-expo) both;
+  justify-content: center;
+  gap: 0.9rem;
+  margin-top: 0.4rem;
 }
 
-@keyframes statRoll {
-  from {
-    opacity: 0;
-    transform: translateY(18px);
-    filter: blur(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-    filter: blur(0);
-  }
+/* The outline button sits on a vivid gradient, so it needs a readable backing
+   rather than the transparent base it uses against the light page. */
+.hero-cta-row .flow-button--outline {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(14px);
+  border-color: rgba(20, 22, 28, 0.22);
 }
 
-.hero-stat-value {
-  font-family: var(--font-display);
-  font-size: clamp(2rem, 1rem + 4vw, 3.4rem);
-  line-height: 1;
+.hero-cta-row .flow-button--outline:hover {
+  background: rgba(255, 255, 255, 0.86);
 }
 
-.hero-stat-label {
-  font-family: var(--font-mono);
-  font-size: 0.66rem;
-  letter-spacing: 0.16em;
-  color: var(--color-text-faint);
-}
-
-.hero-reveal-name {
-  min-height: 2rem;
-  font-family: var(--font-display);
-  font-size: clamp(1.4rem, 1rem + 2vw, 2.2rem);
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
-}
-
-.hero-reveal-placeholder {
-  color: var(--color-line-bright);
-  letter-spacing: 0.3em;
-}
-
-/* --------------------------------- form ----------------------------------- */
-.hero-form {
-  display: flex;
-  gap: 0.6rem;
-}
-
-.hero-form.shake {
-  animation: gameShake 0.4s ease;
-}
-
-@keyframes gameShake {
-  0%,
-  100% {
-    transform: translateX(0);
-  }
-  25% {
-    transform: translateX(-6px);
-  }
-  50% {
-    transform: translateX(5px);
-  }
-  75% {
-    transform: translateX(-3px);
-  }
-}
-
-.hero-guess-input {
-  flex: 1;
-  min-width: 0;
-  background: rgba(255, 255, 255, 0.8);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-pill);
-  padding: 0.75rem 1.3rem;
-  color: var(--color-text);
-  font: inherit;
-  font-size: 0.95rem;
-}
-
-.hero-guess-input::placeholder {
-  color: var(--color-text-faint);
-}
-
-.hero-guess-input:focus {
-  outline: none;
-  border-color: var(--color-verified);
-}
-
-.hero-guess-go,
+/* The game page's Guess button borrows this pill (see .game-go). */
 .hero-cta-primary {
   display: inline-block;
   text-decoration: none;
@@ -261,71 +171,28 @@
     box-shadow var(--duration-micro) var(--ease-micro);
 }
 
-.hero-guess-go:hover:not(:disabled),
-.hero-cta-primary:hover {
+.hero-cta-primary:hover:not(:disabled) {
   transform: translateY(-2px) scale(1.03);
   box-shadow: var(--shadow-raise);
 }
 
-.hero-guess-go:active:not(:disabled),
-.hero-cta-primary:active {
+.hero-cta-primary:active:not(:disabled) {
   transform: scale(var(--press-scale));
   box-shadow: var(--shadow-soft);
   transition-duration: 90ms;
 }
 
-.hero-guess-go:disabled {
+.hero-cta-primary:disabled {
   opacity: 0.4;
   cursor: default;
   box-shadow: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-guess-go:hover:not(:disabled),
-  .hero-cta-primary:hover,
-  .hero-guess-go:active:not(:disabled),
-  .hero-cta-primary:active {
+  .hero-cta-primary:hover:not(:disabled),
+  .hero-cta-primary:active:not(:disabled) {
     transform: none;
   }
-}
-
-.hero-guess-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  justify-content: center;
-}
-
-.hero-guess-chips .wrong {
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  padding: 0.25rem 0.7rem;
-  border-radius: var(--radius-pill);
-  background: var(--color-killed-dim);
-  color: var(--color-text-dim);
-  text-decoration: line-through;
-}
-
-.hero-result p {
-  margin: 0 0 0.7rem;
-  font-size: 1rem;
-}
-
-.hero-result-actions {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 1rem;
-}
-
-.hero-result-link {
-  color: var(--color-text-dim);
-  text-decoration: none;
-  font-size: 0.9rem;
-}
-
-.hero-result-link:hover {
-  color: var(--color-text);
 }
 
 /* ------------------------------- progress --------------------------------- */
