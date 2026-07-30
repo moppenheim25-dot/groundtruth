@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, Check, Share2 } from 'lucide-react';
 import { statlines } from '../../../data/statlines';
 import { StatCard } from '../card/StatCard';
 import { ProfileHud } from './ProfileHud';
 import { BadgeToast } from './BadgeToast';
 import { EarnedPoints } from './EarnedPoints';
-import { DynamicButton } from '../ui/DynamicButton';
+import { FlowButton } from '../ui/FlowButton';
 import { useGameProfile } from '../../hooks/useGameProfile';
 import { dateKey, tierForXp } from '../../lib/profile';
 import { isCorrect } from '../../lib/statline';
@@ -338,11 +337,7 @@ export function StatLineGame() {
                   </div>
                 </div>
                 <p className="game-recap-next">Next daily unlocks in {hoursToMidnight()}</p>
-                <DynamicButton
-                  variant="secondary"
-                  text="Keep playing — Endless"
-                  onClick={() => setMode('endless')}
-                />
+                <FlowButton text="Keep playing — Endless" onClick={() => setMode('endless')} />
               </div>
             ) : (
               <>
@@ -410,32 +405,12 @@ export function StatLineGame() {
                       )}
                     </p>
                     <div className="game-result-actions">
-                      <DynamicButton
-                        variant="secondary"
-                        text={copied ? 'Copied' : 'Share result'}
-                        icon={
-                          copied ? (
-                            <Check size={15} aria-hidden="true" />
-                          ) : (
-                            <Share2 size={15} aria-hidden="true" />
-                          )
-                        }
-                        stateKey={copied ? 'copied' : 'share'}
-                        onClick={share}
-                      />
-                      {mode === 'endless' && (
-                        <DynamicButton
-                          variant="secondary"
-                          text="Next card"
-                          icon={<ArrowRight size={15} aria-hidden="true" />}
-                          onClick={next}
-                        />
-                      )}
+                      <FlowButton text={copied ? 'Copied ✓' : 'Share result'} onClick={share} />
+                      {mode === 'endless' && <FlowButton text="Next card" onClick={next} />}
                       {mode === 'daily' && (
-                        <DynamicButton
-                          variant="primary"
+                        <FlowButton
+                          variant="filled"
                           text="Play Endless"
-                          icon={<ArrowRight size={15} aria-hidden="true" />}
                           onClick={() => setMode('endless')}
                         />
                       )}

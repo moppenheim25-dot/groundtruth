@@ -10,16 +10,17 @@
     linear-gradient(180deg, #efece9, #e3ddd8);
 }
 
-/* warm ambient wash echoing the header gradient, so the body isn't flat white */
+/* Ambient wash so the body isn't flat white. Was warm orange/purple; now a
+   graphite wash to match the monochrome platform. */
 .play-aura {
   position: absolute;
   inset: -15%;
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(36% 42% at 84% 8%, rgba(255, 122, 47, 0.18), transparent 62%),
-    radial-gradient(42% 48% at 10% 72%, rgba(139, 106, 230, 0.15), transparent 64%),
-    radial-gradient(32% 36% at 64% 100%, rgba(242, 97, 12, 0.12), transparent 60%);
+    radial-gradient(36% 42% at 84% 8%, rgba(20, 22, 28, 0.13), transparent 62%),
+    radial-gradient(42% 48% at 10% 72%, rgba(76, 82, 96, 0.12), transparent 64%),
+    radial-gradient(32% 36% at 64% 100%, rgba(20, 22, 28, 0.1), transparent 60%);
   filter: blur(34px);
   animation: playDrift 26s ease-in-out infinite alternate;
 }

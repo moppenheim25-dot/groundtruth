@@ -24,11 +24,13 @@
   --color-accent: var(--color-verified);
   --color-on-accent: #ffffff;
 
-  /* single warm accent, pulled from the hero gradient — used sparingly for
-     highlights (XP bar, streak, active/selected states, CTA bloom, card pop) */
-  --color-warm: #f2610c;
-  --color-warm-soft: #ff7a2f;
-  --color-warm-dim: rgba(242, 97, 12, 0.13);
+  /* Accent for highlights (XP bar, streak, active/selected states, card pop).
+     Was a warm orange; re-skinned to ink per the same convention as the
+     verified/flag/killed names above — the token NAMES stay so the ~10 call
+     sites in card.css / game.css inherit the change without renames. */
+  --color-warm: #16181f;
+  --color-warm-soft: #3b3f4a;
+  --color-warm-dim: rgba(20, 22, 28, 0.1);
 
   --font-display: 'Anton', 'Arial Narrow', sans-serif;
   --font-body: 'Archivo', system-ui, sans-serif;
