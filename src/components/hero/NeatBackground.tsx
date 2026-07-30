@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react';
 
 /**
- * Animated WebGL gradient hero background (@firecms/neat), dynamically imported
- * so it never blocks first paint and only loads on the landing hero.
- * Config is the tuned preset; scroll drives yOffset for a parallax feel.
+ * Animated WebGL gradient background (@firecms/neat), dynamically imported so it
+ * never blocks first paint. Shared by the hero and the game-page header.
+ * Config is the tuned preset (plane shape); scroll drives yOffset for parallax.
  */
 const CONFIG = {
   colors: [
@@ -42,6 +42,20 @@ const CONFIG = {
   flowScale: 2,
   flowEase: 0.35,
   flowEnabled: true,
+  enableProceduralTexture: false,
+  transparentTextureVoid: false,
+  textureVoidLikelihood: 0.29,
+  textureVoidWidthMin: 120,
+  textureVoidWidthMax: 420,
+  textureBandDensity: 2.9,
+  textureColorBlending: 0.06,
+  textureSeed: 536,
+  textureEase: 0.93,
+  proceduralBackgroundColor: '#775454',
+  textureShapeTriangles: 20,
+  textureShapeCircles: 15,
+  textureShapeBars: 15,
+  textureShapeSquiggles: 10,
   domainWarpEnabled: true,
   domainWarpIntensity: 0.8,
   domainWarpScale: 4,
@@ -51,14 +65,30 @@ const CONFIG = {
   fresnelPower: 2,
   fresnelIntensity: 1.8,
   fresnelColor: '#FF3F00',
+  iridescenceEnabled: false,
+  iridescenceIntensity: 0.5,
+  iridescenceSpeed: 1,
+  bloomIntensity: 0,
+  bloomThreshold: 0.6,
   chromaticAberration: 4.5,
-  shapeType: 'torus',
+  shapeType: 'plane',
   shapeRotationX: 0.26,
   shapeRotationY: -0.5,
   shapeRotationZ: 0,
+  shapeAutoRotateSpeedX: 0,
+  shapeAutoRotateSpeedY: 0,
+  sphereRadius: 15,
   torusRadius: 23,
   torusTube: 14.8,
+  cylinderRadius: 10,
+  cylinderHeight: 40,
+  planeBend: 0,
+  planeTwist: 0,
   silhouetteFade: 0.64,
+  cylinderFade: 0.08,
+  ribbonFade: 0.05,
+  flatShading: false,
+  cameraLock: false,
   cameraX: 2,
   cameraY: 0,
   cameraZ: 0,
