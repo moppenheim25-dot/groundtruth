@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Hero } from './components/hero/Hero';
+import { NeatBackground } from './components/hero/NeatBackground';
 import { AgentConsole } from './components/console/AgentConsole';
 import { StatLineGame } from './components/game/StatLineGame';
 import { Reveal } from './components/motion/Reveal';
@@ -48,12 +49,16 @@ function useHashRoute(): string {
 function PlayPage() {
   return (
     <div className="play-page">
-      <nav className="play-nav" aria-label="Game navigation">
-        <a className="play-back" href="#/">
-          ← Ground<em>Truth</em>
-        </a>
-        <span className="label">StatLine</span>
-      </nav>
+      <header className="play-header">
+        <NeatBackground />
+        <div className="play-header-fade" aria-hidden="true" />
+        <nav className="play-nav" aria-label="Game navigation">
+          <a className="play-back" href="#/">
+            ← Ground<em>Truth</em>
+          </a>
+          <span className="label">StatLine</span>
+        </nav>
+      </header>
       <StatLineGame />
       <footer className="footer">
         <p>

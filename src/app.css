@@ -13,12 +13,35 @@
   width: 100%;
 }
 
+/* gradient platform header — echoes the hero's animated background */
+.play-header {
+  position: relative;
+  overflow: hidden;
+  background: #f3eaea;
+}
+
+.play-header-fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 55%;
+  z-index: 1;
+  background: linear-gradient(to bottom, transparent, var(--color-bg));
+  pointer-events: none;
+}
+
 .play-nav {
+  position: relative;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 1.4rem var(--space-gutter);
-  border-bottom: 1px solid var(--color-line);
+  padding: 1.7rem var(--space-gutter);
+}
+
+.play-nav .label {
+  color: #3a3f48;
 }
 
 .play-back {
@@ -28,6 +51,7 @@
   text-transform: uppercase;
   text-decoration: none;
   color: var(--color-text);
+  text-shadow: 0 1px 16px rgba(246, 240, 238, 0.55);
 }
 
 .play-back em {
