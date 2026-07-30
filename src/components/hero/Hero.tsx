@@ -227,8 +227,8 @@ export function Hero() {
         </div>
       </div>
 
-      <a className="hero-scrollcue" href="#engine" aria-label="Scroll to how it works">
-        <span>how it stays honest</span>
+      <a className="hero-scrollcue" href="#modes" aria-label="Scroll to the game modes">
+        <span>two ways to play</span>
         <span className="hero-scrollcue-arrow">↓</span>
       </a>
     </header>

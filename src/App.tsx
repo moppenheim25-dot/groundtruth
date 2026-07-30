@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Hero } from './components/hero/Hero';
 import { NeatBackground } from './components/hero/NeatBackground';
 import { AgentConsole } from './components/console/AgentConsole';
 import { StatLineGame } from './components/game/StatLineGame';
+import { FrontOffice } from './components/frontoffice/FrontOffice';
 import { Reveal } from './components/motion/Reveal';
 import { CountStat } from './components/motion/CountStat';
+import { FlowButton } from './components/ui/FlowButton';
 import { statlines } from '../data/statlines';
 import './app.css';
 
@@ -46,7 +48,8 @@ function useHashRoute(): string {
   return route;
 }
 
-function PlayPage() {
+/** Shared chrome for the game surfaces — gradient header, ambient wash, footer. */
+function PlatformPage({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="play-page">
       <div className="play-aura" aria-hidden="true" />
@@ -57,10 +60,20 @@ function PlayPage() {
           <a className="play-back" href="#/">
             ← Ground<em>Truth</em>
           </a>
-          <span className="label">StatLine</span>
+          <span className="play-modes">
+            <a className={`play-mode ${label === 'StatLine' ? 'on' : ''}`} href="#/play">
+              StatLine
+            </a>
+            <a
+              className={`play-mode ${label === 'Front Office' ? 'on' : ''}`}
+              href="#/front-office"
+            >
+              Front Office
+            </a>
+          </span>
         </nav>
       </header>
-      <StatLineGame />
+      {children}
       <footer className="footer">
         <p>
           Every stat line fetched from ESPN at build time — never hand-typed. Built by{' '}
@@ -76,10 +89,68 @@ function LandingPage() {
     <>
       <Hero />
       <main>
+        <section id="modes" className="modes" aria-label="Game modes">
+          <Reveal>
+            <span className="label">Two ways to play</span>
+            <h2>One verified dataset. Two very different jobs.</h2>
+          </Reveal>
+
+          <div className="modes-grid">
+            <Reveal delay={90}>
+              <article className="mode-card glass-card">
+                <span className="mode-tag">Daily &amp; Endless</span>
+                <h3>StatLine</h3>
+                <p>
+                  A season stripped down to its numbers. Four guesses to name the player, across
+                  the NBA, NFL and MLB — with a Wordle-style expert card every day.
+                </p>
+                <p className="mode-detail">
+                  {statlines.length} player-seasons · every figure fetched from ESPN
+                </p>
+                <FlowButton
+                  variant="filled"
+                  text="Play StatLine"
+                  onClick={() => {
+                    window.location.hash = '/play';
+                  }}
+                />
+              </article>
+            </Reveal>
+
+            <Reveal delay={180}>
+              <article className="mode-card glass-card">
+                <span className="mode-tag">Daily assignment</span>
+                <h3>Front Office</h3>
+                <p>
+                  A scouting report lands on your desk carrying six numeric claims. Two of them are
+                  wrong. Flag what you distrust, sign off, and find out what you let through.
+                </p>
+                <p className="mode-detail">
+                  Your GM Rating moves both ways — waving a bad number through costs more than
+                  flagging a good one.
+                </p>
+                <FlowButton
+                  text="Open the Scouting Desk"
+                  onClick={() => {
+                    window.location.hash = '/front-office';
+                  }}
+                />
+              </article>
+            </Reveal>
+          </div>
+
+          <Reveal delay={240}>
+            <p className="modes-note">
+              The wrong numbers in Front Office are planted by hand, not generated — it puts you in
+              the seat the <a href="#engine">verification agent</a> normally occupies.
+            </p>
+          </Reveal>
+        </section>
+
         <section id="engine" className="engine-intro" aria-label="The engine behind the game">
           <Reveal>
             <span className="label">The engine</span>
-            <h2>The game is fun. The reason to trust it is the AI underneath.</h2>
+            <h2>The games are fun. The reason to trust them is the AI underneath.</h2>
           </Reveal>
           <Reveal delay={120}>
             <p>
@@ -160,5 +231,19 @@ function LandingPage() {
 
 export default function App() {
   const route = useHashRoute();
-  return route.startsWith('#/play') ? <PlayPage /> : <LandingPage />;
+  if (route.startsWith('#/front-office')) {
+    return (
+      <PlatformPage label="Front Office">
+        <FrontOffice />
+      </PlatformPage>
+    );
+  }
+  if (route.startsWith('#/play')) {
+    return (
+      <PlatformPage label="StatLine">
+        <StatLineGame />
+      </PlatformPage>
+    );
+  }
+  return <LandingPage />;
 }

@@ -96,6 +96,49 @@ export interface StatLineEntry {
   aiHints?: string[];
 }
 
+/* ------------------------------- Front Office ------------------------------ */
+
+/**
+ * One numeric assertion inside a scouting report. `trueValue` always comes from
+ * the ESPN-fetched StatCell; `shownValue` differs from it only when the claim
+ * was deliberately corrupted to give the player a hallucination to catch.
+ */
+export interface ScoutClaim {
+  id: string;
+  /** Sentence with `{v}` marking where shownValue is interpolated. */
+  template: string;
+  /** StatCell.label this claim is checked against. */
+  statLabel: string;
+  trueValue: string;
+  shownValue: string;
+  altered: boolean;
+}
+
+export interface ScoutingReport {
+  id: string;
+  entryId: string;
+  player: string;
+  sport: Sport;
+  season: string;
+  team: string | null;
+  position: string | null;
+  /** Prose framing around the claims — never contains numbers. */
+  intro: string;
+  claims: ScoutClaim[];
+}
+
+export interface ScoutVerdict {
+  /** Altered claims the player correctly flagged. */
+  caught: string[];
+  /** Clean claims the player wrongly flagged. */
+  falseFlags: string[];
+  /** Altered claims the player let through — the cardinal sin. */
+  missed: string[];
+  /** GM Rating delta, already clamped. */
+  delta: number;
+  accuracy: number;
+}
+
 /* ---------------------------------- Eval ---------------------------------- */
 
 export interface EvalQuestion {

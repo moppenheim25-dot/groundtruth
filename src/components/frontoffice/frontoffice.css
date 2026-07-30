@@ -1,0 +1,470 @@
+/* Front Office — the scouting desk. Deliberately reads like a document under
+   review rather than a game board: paper surface, monospace figures, and a
+   flag/strike vocabulary that matches the verification panel. */
+
+.fo {
+  padding: var(--space-section) var(--space-gutter);
+  max-width: 76rem;
+  margin: 0 auto;
+  position: relative;
+}
+
+/* ---------------------------------- head ---------------------------------- */
+
+.fo-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 2rem;
+  flex-wrap: wrap;
+}
+
+.fo-head-main {
+  flex: 1 1 28rem;
+}
+
+.fo-kicker {
+  color: var(--color-text-faint);
+}
+
+.fo-title {
+  font-family: var(--font-display);
+  font-size: var(--text-h2);
+  line-height: 0.95;
+  margin-top: 0.35rem;
+}
+
+.fo-sub {
+  color: var(--color-text-dim);
+  max-width: 40rem;
+  margin-top: 0.8rem;
+}
+
+/* GM Rating sits opposite the title as the standing scoreboard. */
+.fo-rating {
+  flex: 0 0 auto;
+  display: grid;
+  justify-items: start;
+  gap: 0.2rem;
+  padding: 1.1rem 1.4rem;
+  min-width: 13rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-bg-raise);
+  box-shadow: var(--shadow-soft);
+}
+
+.fo-rating-n {
+  font-family: var(--font-display);
+  font-size: 3.2rem;
+  line-height: 0.9;
+  font-variant-numeric: tabular-nums;
+}
+
+.fo-rating-label {
+  font-size: var(--text-label);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-text-faint);
+}
+
+.fo-rating-title {
+  font-weight: 600;
+  margin-top: 0.35rem;
+}
+
+.fo-rating-bar {
+  display: block;
+  width: 100%;
+  height: 4px;
+  margin-top: 0.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-verified-dim);
+  overflow: hidden;
+}
+
+.fo-rating-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--color-warm);
+  transform-origin: left center;
+  transition: transform var(--duration-normal) var(--ease-out-expo);
+}
+
+.fo-rating-next {
+  font-size: 0.78rem;
+  color: var(--color-text-faint);
+}
+
+/* --------------------------------- modes ---------------------------------- */
+
+.fo-modes {
+  display: flex;
+  gap: 0.5rem;
+  margin: 1.8rem 0 1.4rem;
+}
+
+.fo-mode {
+  padding: 0.55rem 1.1rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text-dim);
+  font: inherit;
+  font-size: 0.9rem;
+  transition:
+    transform var(--duration-micro) var(--ease-micro),
+    box-shadow var(--duration-micro) var(--ease-micro),
+    color var(--duration-micro) var(--ease-micro),
+    border-color var(--duration-micro) var(--ease-micro);
+}
+
+.fo-mode:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-soft);
+  color: var(--color-text);
+}
+
+.fo-mode:active {
+  transform: scale(var(--press-scale));
+}
+
+.fo-mode.on {
+  background: var(--color-warm);
+  border-color: var(--color-warm);
+  color: var(--color-on-accent);
+}
+
+/* --------------------------------- layout --------------------------------- */
+
+.fo-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 19rem;
+  gap: 1.6rem;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .fo-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* -------------------------------- report ---------------------------------- */
+
+.fo-report {
+  padding: 1.6rem 1.7rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-raise);
+}
+
+.fo-report-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.fo-report-player {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.fo-report-meta {
+  margin-top: 0.35rem;
+  font-size: 0.85rem;
+  color: var(--color-text-faint);
+}
+
+.fo-report-stamp {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--color-line-bright);
+  border-radius: var(--radius-module);
+  color: var(--color-text-faint);
+  white-space: nowrap;
+}
+
+.fo-report-intro {
+  margin: 1rem 0 0.4rem;
+  color: var(--color-text-dim);
+  font-size: 0.95rem;
+}
+
+/* --------------------------------- claims --------------------------------- */
+
+.fo-claims {
+  list-style: none;
+  margin-top: 0.6rem;
+}
+
+.fo-claim {
+  border-bottom: 1px solid var(--color-line);
+}
+
+.fo-claim:last-child {
+  border-bottom: 0;
+}
+
+.fo-claim-btn {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.85rem 0.2rem;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  color: var(--color-text);
+  transition: background var(--duration-micro) var(--ease-micro);
+}
+
+.fo-claim-btn:hover:not(:disabled) {
+  background: var(--color-verified-dim);
+}
+
+.fo-claim-btn:disabled {
+  cursor: default;
+}
+
+/* The flag checkbox. Empty square -> filled square, no colour needed. */
+.fo-claim-mark {
+  flex: 0 0 auto;
+  width: 15px;
+  height: 15px;
+  margin-top: 0.15rem;
+  border: 1.5px solid var(--color-line-bright);
+  border-radius: 3px;
+  transition:
+    background var(--duration-micro) var(--ease-micro),
+    border-color var(--duration-micro) var(--ease-micro);
+}
+
+.fo-claim.flagged .fo-claim-mark {
+  background: var(--color-verified);
+  border-color: var(--color-verified);
+}
+
+.fo-claim-text {
+  flex: 1 1 auto;
+}
+
+.fo-claim-value {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.fo-claim-value.struck {
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+  color: var(--color-killed);
+}
+
+/* The corrected figure, shown only after sign-off. */
+.fo-claim-fix {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  margin-left: 0.4rem;
+  padding: 0.05rem 0.35rem;
+  border-radius: var(--radius-module);
+  background: var(--color-verified);
+  color: var(--color-on-accent);
+}
+
+.fo-claim-stat {
+  flex: 0 0 auto;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  color: var(--color-text-faint);
+  white-space: nowrap;
+}
+
+.fo-claim-note {
+  display: block;
+  padding: 0 0.2rem 0.8rem 2.35rem;
+  font-size: 0.8rem;
+  color: var(--color-text-faint);
+}
+
+/* Post-review states carry meaning through weight and rule, not hue. */
+.fo-claim.caught .fo-claim-note,
+.fo-claim.missed .fo-claim-note {
+  color: var(--color-text-dim);
+  font-weight: 600;
+}
+
+/* The one that got through is the row worth emphasising — a wash rather than a
+   side rail, which reads as a document annotation instead of a dashboard card. */
+.fo-claim.missed {
+  background: var(--color-verified-dim);
+}
+
+/* --------------------------------- panel ---------------------------------- */
+
+.fo-panel {
+  padding: 1.3rem 1.4rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-bg-raise);
+  box-shadow: var(--shadow-soft);
+  position: sticky;
+  top: 1.5rem;
+}
+
+.fo-panel-worth {
+  color: var(--color-text-faint);
+}
+
+.fo-panel-hint {
+  margin: 0.6rem 0 1rem;
+  color: var(--color-text-dim);
+  font-size: 0.92rem;
+}
+
+.fo-panel-fine {
+  margin-top: 0.9rem;
+  font-size: 0.78rem;
+  color: var(--color-text-faint);
+}
+
+/* -------------------------------- verdict --------------------------------- */
+
+.fo-verdict-delta {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.fo-verdict-delta span:first-child {
+  font-family: var(--font-display);
+  font-size: 2.6rem;
+  line-height: 0.9;
+  font-variant-numeric: tabular-nums;
+}
+
+.fo-verdict-delta .down {
+  color: var(--color-killed);
+}
+
+.fo-verdict-delta-label {
+  font-size: var(--text-label);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-text-faint);
+}
+
+.fo-verdict-rows {
+  list-style: none;
+  margin: 1rem 0;
+  border-top: 1px solid var(--color-line);
+}
+
+.fo-verdict-rows li {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--color-line);
+  font-size: 0.9rem;
+  color: var(--color-text-dim);
+}
+
+.fo-verdict-rows strong {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+}
+
+.fo-verdict-line {
+  font-size: 0.9rem;
+  color: var(--color-text-dim);
+  margin-bottom: 1rem;
+}
+
+/* --------------------------------- recap ---------------------------------- */
+
+.fo-recap {
+  padding: 1.5rem 1.6rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-bg-raise);
+  box-shadow: var(--shadow-soft);
+}
+
+.fo-recap-line {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+}
+
+.fo-recap-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 0.8rem;
+  margin: 1.2rem 0;
+}
+
+.fo-recap-stat {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-module);
+  background: var(--color-surface);
+}
+
+.fo-recap-value {
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.fo-recap-label {
+  font-size: var(--text-label);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-faint);
+}
+
+.fo-recap-next {
+  font-size: 0.85rem;
+  color: var(--color-text-faint);
+  margin-bottom: 1rem;
+}
+
+/* ------------------------------- provenance ------------------------------- */
+
+.fo-provenance {
+  margin-top: 2rem;
+  padding-top: 1.2rem;
+  border-top: 1px solid var(--color-line);
+  font-size: 0.82rem;
+  color: var(--color-text-faint);
+  max-width: 46rem;
+}
+
+.fo-provenance a {
+  color: var(--color-text-dim);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fo-mode:hover,
+  .fo-mode:active {
+    transform: none;
+  }
+
+  .fo-rating-bar > span {
+    transition: none;
+  }
+}
