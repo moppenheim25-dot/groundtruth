@@ -6,6 +6,6 @@
  * is hundreds of kB and belongs only in the lazily-loaded game chunks.
  */
 
-export const STATLINE_COUNT = 178;
+export const STATLINE_COUNT = 875;
 export const STATLINE_SPORTS = ["mlb","nba","nfl"] as const;
 export const SPORT_COUNT = 3;

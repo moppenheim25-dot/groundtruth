@@ -62,13 +62,32 @@ and MLB. A Wordle-style expert card every day.
 
 ## The dataset
 
-**178 player-seasons across three leagues. Not one number typed by hand.**
+**875 player-seasons, 504 players, three leagues. Not one number typed by hand.**
 
-`scripts/build-statlines.ts` resolves every player against ESPN's public API and writes
-the stat lines out programmatically. Of 186 attempted records, **8 were dropped** because
-the source lacked coverage for pre-1993 seasons — excluded and documented rather than
-quietly filled in. That is the whole point: a dataset you can defend is worth more than a
-complete one you can't.
+`scripts/build-statlines.ts` builds it in two passes.
+
+A small curated roster names the players famous enough to have nicknames, so "shaq" and
+"tmac" are accepted guesses. Everyone else is **discovered rather than chosen**: the
+builder reads ESPN's own season leaderboards and takes the ranked leaders, which means
+who appears in the dataset is decided by the source, not by whoever wrote the file.
+
+That also settles difficulty without an opinion. **A player's rank on the leaderboard
+that season is the difficulty signal** — top ten is easy, through thirty-five is hard,
+past that is expert. Rank is the same kind of fact as the stats themselves.
+
+Two details worth the trouble:
+
+- The stats endpoint returns a player's *entire* career in one response, so batching by
+  athlete makes N seasons cost the same two requests as one. That is what makes reading
+  the leaderboards affordable, and it is why 198 players now appear in more than one
+  season — previously none did.
+- The slice targets a **difficulty mix**, not the top N. Taking the highest-ranked players
+  floods the set with household names: a first run came out 74% easy with only 60 experts,
+  which would have starved the daily puzzle that draws from the expert pool.
+
+Of the attempted records, **20 were dropped** — a 404 from the source, a season the API
+has no row for, a stat line too thin to be a puzzle. Excluded and reported rather than
+quietly filled in. A dataset you can defend is worth more than a complete one you can't.
 
 ## The agent
 
@@ -142,14 +161,18 @@ eval/               grounded questions + harness → results.json
 scripts/            build-statlines.ts — fetches the dataset from ESPN
 src/lib/            redline.ts (report generation + grading) · credibility.ts · profile.ts
 src/components/     redline/ · game/ · card/ · console/ · hero/
-data/statlines/     index.ts — the 178-record dataset · meta.ts — headline counts only
+data/statlines/     index.ts — the 875-record dataset · meta.ts — headline counts only
 data/replays/       recorded agent runs (generate with npm run record)
 ```
 
 ## A note on the bundle
 
-The dataset is hundreds of kB and grows every time a player is added, so it is kept
-out of the landing page entirely. Both games are `lazy()`-loaded, which lets the
-bundler hoist the dataset they share into a chunk the landing page never requests;
-the landing quotes its headline figures from a generated `meta.ts` holding three
-numbers. The result is a landing bundle that gets *smaller* as the dataset grows.
+The dataset is the biggest thing in the repo and grows every time a player is added,
+so it is kept out of the landing page entirely. Both games are `lazy()`-loaded, which
+lets the bundler hoist the dataset they share into a chunk the landing page never
+requests; the landing quotes its headline figures from a generated `meta.ts` holding
+three numbers.
+
+It works. Going from 178 player-seasons to 875 grew the lazy dataset chunk from 13.7 kB
+to 46.3 kB gzipped and left the landing bundle at **56.1 kB gzipped — byte for byte
+unchanged**. The dataset can keep growing without costing the first impression anything.

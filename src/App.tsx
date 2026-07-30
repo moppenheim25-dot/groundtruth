@@ -39,7 +39,7 @@ const METHOD_STEPS = [
   {
     n: '04',
     title: 'Measured, not vibes',
-    body: 'A grounded eval harness runs the full pipeline against questions with curl-verified answers, and reports accuracy as a number — because “it seems right” is exactly the problem.',
+    body: 'A grounded eval harness is built to run the full pipeline against questions whose answers were curl-verified first, and to report accuracy as a number — because “it seems right” is exactly the problem.',
   },
 ];
 
@@ -173,7 +173,7 @@ function LandingPage() {
             <div className="countband">
               <CountStat value={SPORT_COUNT} label="sports" />
               <CountStat value={STATLINE_COUNT} label="verified stat lines" />
-              <CountStat value={16} label="graded eval questions" />
+              <CountStat value={16} label="source-verified eval questions" />
             </div>
           </Reveal>
         </section>
@@ -203,9 +203,11 @@ function LandingPage() {
           <Reveal className="evalband-inner">
             <h2>Graded in public</h2>
             <p>
-              Every expected answer was verified against a real sports API before the harness ever
-              ran. Accuracy lands in <code>eval/results.json</code> — checked into the repo, not a
-              marketing claim.
+              All 16 expected answers were verified by hand against a real sports API before the
+              harness existed — questions and grader are checked into <code>eval/</code>. No
+              accuracy figure is published here yet, because the harness has not been run against
+              the model. Quoting a number nobody measured is the exact failure this project exists
+              to prevent.
             </p>
             <a
               className="glass-pill evalband-link"

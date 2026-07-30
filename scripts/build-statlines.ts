@@ -1,11 +1,20 @@
 /**
  * StatLine dataset builder — NBA + NFL + MLB.
- * Resolves each curated player via ESPN's public search API, fetches their real
- * per-season stats and profile (jersey, position), and writes
- * data/statlines/index.ts. No stat is ever hand-typed — entries that can't be
- * fetched are dropped with a warning.
+ *
+ * Two passes, both writing to data/statlines/index.ts (+ meta.ts):
+ *
+ *   1. A curated ROSTER of players famous enough to have nicknames, resolved by
+ *      name through ESPN's search API so their aliases and hand-set difficulty
+ *      survive.
+ *   2. Discovery — everyone else is read off ESPN's own season leaderboards, so
+ *      who is in the dataset is decided by the source rather than by whoever
+ *      edits this file, and a player's rank that season sets their difficulty.
+ *
+ * Curated entries win any collision. No stat is ever hand-typed; records that
+ * can't be fetched are dropped and reported rather than filled in.
  *
  * Usage: npx tsx scripts/build-statlines.ts
+ *        npx tsx scripts/build-statlines.ts --smoke   # tiny live run, writes nothing
  */
 
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -321,7 +330,147 @@ const ROSTER: RosterEntry[] = [
   { name: 'Hunter Renfroe', season: '2021', archetype: 'mlb-bat', difficulty: 'expert' },
 ];
 
+/* -------------------------------- discovery -------------------------------- */
+
+/**
+ * Where the bulk of the dataset comes from. Rather than naming players, we read
+ * ESPN's own season leaderboards and take the top N — so who is in the dataset
+ * is decided by the source, not by whoever wrote this file.
+ *
+ * `perSeason` is weighted toward NBA and MLB on purpose: their entries carry six
+ * usable stats, while NFL archetypes only expose four or five, which caps how
+ * many claims a Redline report can draw from.
+ */
+interface DiscoveryConfig {
+  archetype: Archetype;
+  /** Category name in the leaders payload that identifies this archetype. */
+  leaderCategory: string;
+  seasons: number[];
+  perSeason: number;
+}
+
+function range(from: number, to: number): number[] {
+  return Array.from({ length: to - from + 1 }, (_, i) => from + i);
+}
+
+/**
+ * `perSeason` must reach past rank 35 or a sport can never produce an expert
+ * entry — the leaderboard only goes as deep as we ask it to.
+ */
+const DISCOVERY: DiscoveryConfig[] = [
+  { archetype: 'nba', leaderCategory: 'pointsPerGame', seasons: range(2010, 2025), perSeason: 60 },
+  { archetype: 'mlb-bat', leaderCategory: 'homeRuns', seasons: range(2010, 2024), perSeason: 45 },
+  { archetype: 'mlb-bat', leaderCategory: 'avg', seasons: range(2010, 2024), perSeason: 45 },
+  { archetype: 'nfl-qb', leaderCategory: 'passingYards', seasons: range(2012, 2024), perSeason: 45 },
+  { archetype: 'nfl-rb', leaderCategory: 'rushingYards', seasons: range(2012, 2024), perSeason: 45 },
+  { archetype: 'nfl-wr', leaderCategory: 'receivingYards', seasons: range(2012, 2024), perSeason: 45 },
+];
+
+/** Keeps the generated dataset from dwarfing the curated core. */
+const TARGET_PER_SPORT = 260;
+
+/**
+ * Shape of each sport's slice. Taking the top-ranked N instead would flood the
+ * set with household names and starve the expert pool that feeds the daily —
+ * the first run came out 74% easy with only 60 experts across all three sports.
+ */
+const DIFFICULTY_MIX: Array<{ difficulty: Difficulty; share: number }> = [
+  { difficulty: 'easy', share: 0.25 },
+  { difficulty: 'hard', share: 0.4 },
+  { difficulty: 'expert', share: 0.35 },
+];
+
+/**
+ * `--smoke` exercises the whole discovery path against the live API in a few
+ * seconds and writes nothing, so the pipeline can be validated without firing a
+ * thousand requests at ESPN.
+ */
+const SMOKE = process.argv.includes('--smoke');
+const SMOKE_DISCOVERY: DiscoveryConfig[] = [
+  { archetype: 'nba', leaderCategory: 'pointsPerGame', seasons: [2016, 2024], perSeason: 3 },
+  { archetype: 'mlb-bat', leaderCategory: 'homeRuns', seasons: [2022], perSeason: 3 },
+  { archetype: 'nfl-qb', leaderCategory: 'passingYards', seasons: [2022], perSeason: 3 },
+];
+
+/** Rank on the season's leaderboard is the difficulty signal — data, not opinion. */
+function difficultyForRank(rank: number): Difficulty {
+  if (rank <= 10) return 'easy';
+  if (rank <= 35) return 'hard';
+  return 'expert';
+}
+
+/**
+ * ESPN's season *parameter* is a single year, but the stat rows are labelled with
+ * the display season. Basketball spans two calendar years; the others don't.
+ */
+function seasonDisplay(sport: Sport, year: number): string {
+  return sport === 'nba' ? `${year - 1}-${String(year).slice(2)}` : String(year);
+}
+
+interface Discovered {
+  athleteId: string;
+  archetype: Archetype;
+  season: string;
+  rank: number;
+}
+
+interface LeadersResponse {
+  categories?: Array<{
+    name?: string;
+    leaders?: Array<{ athlete?: { $ref?: string } }>;
+  }>;
+}
+
+async function discoverSeason(cfg: DiscoveryConfig, year: number): Promise<Discovered[]> {
+  const arch = ARCHETYPES[cfg.archetype];
+  const data = (await coreJson(
+    `/v2/sports/${arch.espnSport}/leagues/${arch.league}/seasons/${year}/types/2/leaders?limit=${cfg.perSeason}`,
+  )) as LeadersResponse;
+
+  const category = (data.categories ?? []).find((c) => c.name === cfg.leaderCategory);
+  const out: Discovered[] = [];
+  (category?.leaders ?? []).forEach((leader, i) => {
+    const id = /athletes\/(\d+)/.exec(leader.athlete?.$ref ?? '')?.[1];
+    if (!id) return;
+    out.push({
+      athleteId: id,
+      archetype: cfg.archetype,
+      season: seasonDisplay(arch.sport, year),
+      rank: i + 1,
+    });
+  });
+  return out;
+}
+
 /* --------------------------------- fetchers -------------------------------- */
+
+/** Runs `worker` over `items` with a bounded number in flight, preserving order. */
+async function pooled<T, R>(
+  items: T[],
+  limit: number,
+  worker: (item: T, index: number) => Promise<R>,
+): Promise<R[]> {
+  const results = new Array<R>(items.length);
+  let cursor = 0;
+  const runners = Array.from({ length: Math.min(limit, items.length) }, async () => {
+    for (;;) {
+      const i = cursor++;
+      if (i >= items.length) return;
+      results[i] = await worker(items[i], i);
+    }
+  });
+  await Promise.all(runners);
+  return results;
+}
+
+/** The ranked-leaders data lives on a different host than the per-player stats. */
+async function coreJson(path: string): Promise<unknown> {
+  const res = await fetch(`https://sports.core.api.espn.com${path}`, {
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+  });
+  if (!res.ok) throw new Error(`ESPN core ${res.status} for ${path}`);
+  return res.json();
+}
 
 async function espnJson(path: string): Promise<unknown> {
   const res = await fetch(`${ESPN}${path}`, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
@@ -358,10 +507,14 @@ interface StatsResponse {
   }>;
 }
 
-interface ProfileResponse {
-  athlete?: { jersey?: string; position?: { displayName?: string } };
+interface ProfileAthlete {
+  displayName?: string;
   jersey?: string;
   position?: { displayName?: string };
+}
+
+interface ProfileResponse extends ProfileAthlete {
+  athlete?: ProfileAthlete;
 }
 
 async function fetchProfile(espnSport: string, league: string, id: string) {
@@ -371,12 +524,86 @@ async function fetchProfile(espnSport: string, league: string, id: string) {
     )) as ProfileResponse;
     const a = data.athlete ?? data;
     return {
+      // Discovery finds players by id, so this is the only place a generated
+      // entry can learn its own name — the stats payload doesn't carry one.
+      displayName: a.displayName ?? null,
       jersey: a.jersey ?? null,
       position: a.position?.displayName ?? null,
     };
   } catch {
-    return { jersey: null, position: null };
+    return { displayName: null, jersey: null, position: null };
   }
+}
+
+/**
+ * Builds every requested season for one discovered athlete. The stats endpoint
+ * returns a player's whole career in a single response, so N seasons cost the
+ * same two fetches as one — which is what makes enumerating the leaderboards
+ * affordable at all.
+ */
+async function buildDiscoveredEntries(
+  athleteId: string,
+  archetype: Archetype,
+  seasons: Array<{ season: string; rank: number }>,
+): Promise<{ entries: unknown[]; failures: string[] }> {
+  const arch = ARCHETYPES[archetype];
+  const entries: unknown[] = [];
+  const failures: string[] = [];
+
+  const profile = await fetchProfile(arch.espnSport, arch.league, athleteId);
+  if (!profile.displayName) {
+    return { entries, failures: [`athlete ${athleteId} — no display name`] };
+  }
+
+  const data = (await espnJson(
+    `/common/v3/sports/${arch.espnSport}/${arch.league}/athletes/${athleteId}/stats?region=us&lang=en`,
+  )) as StatsResponse;
+  const category = (data.categories ?? []).find((c) => c.name === arch.category);
+  if (!category?.names) {
+    return { entries, failures: [`${profile.displayName} — no "${arch.category}" category`] };
+  }
+  const names = category.names;
+
+  for (const { season, rank } of seasons) {
+    const row = (category.statistics ?? []).find(
+      (r) => (r.season?.displayName ?? '') === season,
+    );
+    if (!row?.stats) {
+      failures.push(`${profile.displayName} ${season} — no row`);
+      continue;
+    }
+    const line = arch.cells
+      .map(([label, key]) => {
+        const idx = names.indexOf(key);
+        return { label, value: idx >= 0 ? (row.stats?.[idx] ?? '') : '' };
+      })
+      .filter((c) => c.value !== '' && c.value !== '-');
+    if (line.length < 3) {
+      failures.push(`${profile.displayName} ${season} — incomplete stat line`);
+      continue;
+    }
+
+    const slug = profile.displayName.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    entries.push({
+      id: `${arch.sport}-${slug}-${season}`,
+      sport: arch.sport,
+      player: profile.displayName,
+      // No hand-written nicknames here by design: the curated roster owns those,
+      // and it already covers the players famous enough to have one. Guessing a
+      // last name still works via isCorrect().
+      aliases: [profile.displayName.toLowerCase()],
+      season,
+      team: teamNameFromSlug(row.teamSlug ?? null),
+      position: profile.position,
+      jersey: profile.jersey,
+      difficulty: difficultyForRank(rank),
+      line,
+      source: `https://www.espn.com/${arch.espnSport === 'basketball' ? 'nba' : arch.league}/player/stats/_/id/${athleteId}`,
+      fetchedAt: new Date().toISOString(),
+    });
+  }
+
+  return { entries, failures };
 }
 
 function teamNameFromSlug(slug: string | null): string | null {
@@ -428,15 +655,27 @@ async function buildEntry(player: RosterEntry) {
   };
 }
 
+/** The fields main() needs to reason about after an entry is built. */
+type BuiltEntry = { id: string; sport: Sport };
+
+/** Curated entries win every collision, so their nicknames and hand-set difficulty survive. */
+function mergeById(curated: unknown[], generated: unknown[]): BuiltEntry[] {
+  const byId = new Map<string, BuiltEntry>();
+  for (const e of generated) byId.set((e as BuiltEntry).id, e as BuiltEntry);
+  for (const e of curated) byId.set((e as BuiltEntry).id, e as BuiltEntry);
+  return [...byId.values()];
+}
+
 async function main(): Promise<void> {
   mkdirSync(OUT_DIR, { recursive: true });
-  const entries: unknown[] = [];
+  const curated: unknown[] = [];
   const failures: string[] = [];
 
-  for (const player of ROSTER) {
+  console.error(`— curated roster (${SMOKE ? 0 : ROSTER.length}) —`);
+  for (const player of SMOKE ? [] : ROSTER) {
     try {
       const entry = await buildEntry(player);
-      entries.push(entry);
+      curated.push(entry);
       console.error(
         `✓ [${entry.sport}/${player.difficulty}] ${entry.player} ${player.season}  #${entry.jersey ?? '?'} ${entry.position ?? '?'}  ${entry.line.map((c) => `${c.value}${c.label.toLowerCase().slice(0, 1)}`).slice(0, 3).join('/')}`,
       );
@@ -445,6 +684,105 @@ async function main(): Promise<void> {
       failures.push(`${player.name} ${player.season} — ${message}`);
       console.error(`✗ ${player.name} ${player.season} — ${message}`);
     }
+  }
+
+  /* ------------------------------- discovery ------------------------------- */
+
+  console.error(`\n— reading ESPN season leaderboards —`);
+  const activeDiscovery = SMOKE ? SMOKE_DISCOVERY : DISCOVERY;
+  const discoveredLists = await pooled(
+    activeDiscovery.flatMap((cfg) => cfg.seasons.map((year) => ({ cfg, year }))),
+    5,
+    async ({ cfg, year }) => {
+      try {
+        return await discoverSeason(cfg, year);
+      } catch (err: unknown) {
+        failures.push(`leaders ${cfg.archetype} ${year} — ${err instanceof Error ? err.message : String(err)}`);
+        return [] as Discovered[];
+      }
+    },
+  );
+
+  // Keep the leaderboards balanced across sports rather than letting whichever
+  // one has the most seasons dominate the dataset.
+  const bySport = new Map<Sport, Discovered[]>();
+  for (const d of discoveredLists.flat()) {
+    const sport = ARCHETYPES[d.archetype].sport;
+    const list = bySport.get(sport) ?? [];
+    list.push(d);
+    bySport.set(sport, list);
+  }
+  const selected: Discovered[] = [];
+  for (const [sport, list] of bySport) {
+    // A player can lead more than one category in a season (MLB homers and
+    // average, say). Keep their best rank and count the pair once.
+    const unique = new Map<string, Discovered>();
+    for (const d of list.sort((a, b) => a.rank - b.rank)) {
+      const key = `${d.athleteId}:${d.season}`;
+      if (!unique.has(key)) unique.set(key, d);
+    }
+
+    const buckets = new Map<Difficulty, Discovered[]>();
+    for (const d of unique.values()) {
+      const k = difficultyForRank(d.rank);
+      buckets.set(k, [...(buckets.get(k) ?? []), d]);
+    }
+
+    const cap = SMOKE ? 99 : TARGET_PER_SPORT;
+    const taken: Discovered[] = [];
+    for (const { difficulty, share } of DIFFICULTY_MIX) {
+      const pool = buckets.get(difficulty) ?? [];
+      taken.push(...pool.slice(0, Math.round(cap * share)));
+    }
+    selected.push(...taken);
+
+    const shape = DIFFICULTY_MIX.map(
+      ({ difficulty }) => `${difficulty} ${taken.filter((d) => difficultyForRank(d.rank) === difficulty).length}`,
+    ).join(' · ');
+    console.error(`  ${sport}: ${unique.size} found → taking ${taken.length} (${shape})`);
+  }
+
+  // One athlete may appear across many seasons; batching by athlete means those
+  // seasons all come out of a single pair of fetches.
+  const byAthlete = new Map<string, { archetype: Archetype; seasons: Array<{ season: string; rank: number }> }>();
+  for (const d of selected) {
+    const key = `${d.archetype}:${d.athleteId}`;
+    const bucket = byAthlete.get(key) ?? { archetype: d.archetype, seasons: [] };
+    if (!bucket.seasons.some((s) => s.season === d.season)) {
+      bucket.seasons.push({ season: d.season, rank: d.rank });
+    }
+    byAthlete.set(key, bucket);
+  }
+
+  console.error(`\n— fetching ${byAthlete.size} athletes (${selected.length} player-seasons) —`);
+  const generated: unknown[] = [];
+  let done = 0;
+  await pooled([...byAthlete.entries()], 5, async ([key, bucket]) => {
+    const athleteId = key.split(':')[1];
+    try {
+      const res = await buildDiscoveredEntries(athleteId, bucket.archetype, bucket.seasons);
+      generated.push(...res.entries);
+      failures.push(...res.failures);
+    } catch (err: unknown) {
+      failures.push(`athlete ${athleteId} — ${err instanceof Error ? err.message : String(err)}`);
+    }
+    done += 1;
+    if (done % 25 === 0) console.error(`  ${done}/${byAthlete.size} athletes · ${generated.length} entries`);
+  });
+
+  const entries = mergeById(curated, generated);
+  console.error(
+    `\ncurated ${curated.length} + generated ${generated.length} → ${entries.length} after merge`,
+  );
+
+  if (SMOKE) {
+    console.error('\n— smoke run: nothing written —');
+    for (const e of generated) {
+      const x = e as { player: string; season: string; sport: string; difficulty: string; jersey: string | null; line: Array<{ label: string; value: string }> };
+      console.error(`  [${x.sport}/${x.difficulty}] ${x.player} ${x.season} #${x.jersey ?? '?'} — ${x.line.map((c) => `${c.label} ${c.value}`).join(', ')}`);
+    }
+    if (failures.length > 0) console.error(`\n  failures (${failures.length}):\n${failures.slice(0, 8).map((f) => `    - ${f}`).join('\n')}`);
+    return;
   }
 
   const body = [

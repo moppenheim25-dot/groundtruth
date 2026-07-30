@@ -96,8 +96,8 @@ export function AgentConsole() {
         {replays.length === 0 && (
           <p className="console-empty">
             {liveAvailable
-              ? 'Recorded runs aren’t bundled into this build. Ask a question below to watch the pipeline run live.'
-              : 'Recorded runs aren’t bundled into this build. Run the project locally with an Anthropic key to watch the pipeline work end to end.'}
+              ? 'No recorded runs are bundled into this build. Ask a question below to watch the pipeline run live.'
+              : 'No recorded runs are bundled into this build, so there is nothing to replay here yet — publishing a staged transcript instead would defeat the point. The loop itself is described above and the implementation is in the repo.'}
           </p>
         )}
         {replays.map((run) => (

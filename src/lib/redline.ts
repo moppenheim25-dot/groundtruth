@@ -167,7 +167,16 @@ function displayValue(label: string, raw: string): string {
  * 0.2 INT reads as a typo, not a hallucination. Such claims are never chosen as
  * corruption targets, so every report ships the same number of planted errors.
  */
-function corruptible(raw: string): boolean {
+/**
+ * Games played is bounded by the schedule, so drifting it lands outside what a
+ * season can contain — 17 NFL games nudged up reads as 20, which is not a subtle
+ * hallucination but an impossibility any fan catches for free. It stays in
+ * reports as a true claim; it just never becomes a planted error.
+ */
+const NEVER_CORRUPT = new Set(['GP']);
+
+function corruptible(label: string, raw: string): boolean {
+  if (NEVER_CORRUPT.has(label)) return false;
   const numeric = Number(raw.replace(/^\./, '0.'));
   return Number.isFinite(numeric) && numeric !== 0;
 }
@@ -226,7 +235,7 @@ export function buildReport(
   // Decide which claims get corrupted before building any of them, drawing only
   // from the ones a corruption can actually change.
   const targets = shuffled(chosen.length, rand).filter((i) =>
-    corruptible(displayValue(chosen[i].label, chosen[i].value)),
+    corruptible(chosen[i].label, displayValue(chosen[i].label, chosen[i].value)),
   );
   const spread = cfg.maxErrors - cfg.minErrors;
   const wanted = cfg.minErrors + (spread > 0 ? Math.floor(rand() * (spread + 1)) : 0);
