@@ -2,3 +2,6 @@ node_modules/
 dist/
 eval/results.json
 .DS_Store
+
+# TypeScript incremental build caches
+*.tsbuildinfo
