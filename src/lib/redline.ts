@@ -1,5 +1,5 @@
 /**
- * Front Office — scouting-report construction and grading. Pure and testable.
+ * Redline — filed-report construction and grading. Pure and testable.
  *
  * The honesty rule this file exists to protect: every `trueValue` is read
  * straight off the ESPN-fetched StatCell in the dataset. Nothing is hand-typed.
@@ -8,15 +8,15 @@
  */
 
 import type {
-  ScoutClaim,
-  ScoutTier,
-  ScoutVerdict,
-  ScoutingReport,
+  RedlineClaim,
+  RedlineTier,
+  RedlineVerdict,
+  RedlineReport,
   StatLineEntry,
 } from '@shared/types';
 
-export interface ScoutTierConfig {
-  key: ScoutTier;
+export interface RedlineTierConfig {
+  key: RedlineTier;
   label: string;
   blurb: string;
   /** Upper bound; the real count is capped by how many stats the sport carries. */
@@ -37,10 +37,10 @@ export interface ScoutTierConfig {
  * count is a weak lever. Difficulty comes from drift size, the error range, and
  * — above all — whether the count is disclosed.
  */
-export const SCOUT_TIERS: ScoutTierConfig[] = [
+export const REDLINE_TIERS: RedlineTierConfig[] = [
   {
-    key: 'film-room',
-    label: 'Film Room',
+    key: 'rewrite',
+    label: 'Rewrite',
     blurb: 'Two obvious errors, and we tell you',
     claims: 5,
     minErrors: 2,
@@ -51,8 +51,8 @@ export const SCOUT_TIERS: ScoutTierConfig[] = [
     ratingMult: 1,
   },
   {
-    key: 'part-time',
-    label: 'Part-time',
+    key: 'copy-desk',
+    label: 'Copy Desk',
     blurb: 'Two errors, harder to spot',
     claims: 6,
     minErrors: 2,
@@ -63,8 +63,8 @@ export const SCOUT_TIERS: ScoutTierConfig[] = [
     ratingMult: 1.3,
   },
   {
-    key: 'full-time',
-    label: 'Full-time',
+    key: 'deadline',
+    label: 'Deadline',
     blurb: 'Subtle drift. Count withheld',
     claims: 6,
     minErrors: 1,
@@ -75,8 +75,8 @@ export const SCOUT_TIERS: ScoutTierConfig[] = [
     ratingMult: 1.7,
   },
   {
-    key: 'dynasty',
-    label: 'Dynasty GM',
+    key: 'final-edition',
+    label: 'Final Edition',
     blurb: 'Some reports are already clean',
     claims: 6,
     minErrors: 0,
@@ -88,12 +88,12 @@ export const SCOUT_TIERS: ScoutTierConfig[] = [
   },
 ];
 
-export const DEFAULT_TIER: ScoutTier = 'part-time';
+export const DEFAULT_TIER: RedlineTier = 'copy-desk';
 /** The daily assignment is one fixed desk for everyone, like StatLine's daily. */
-export const DAILY_TIER: ScoutTier = 'part-time';
+export const DAILY_TIER: RedlineTier = 'copy-desk';
 
-export function tierConfig(key: ScoutTier): ScoutTierConfig {
-  return SCOUT_TIERS.find((t) => t.key === key) ?? SCOUT_TIERS[1];
+export function tierConfig(key: RedlineTier): RedlineTierConfig {
+  return REDLINE_TIERS.find((t) => t.key === key) ?? REDLINE_TIERS[1];
 }
 
 /* ------------------------------ deterministic ----------------------------- */
@@ -150,9 +150,9 @@ const TEMPLATES: Record<string, string[]> = {
 };
 
 const INTROS = [
-  'Area scout submitted the following on this player. Assistant GM flagged it for a numbers check before it goes in the file.',
-  'Pro-personnel writeup, pulled from the season file. Verify before it reaches the war room.',
-  'This report is going into the draft-room binder. Confirm the figures first.',
+  'Filed for tomorrow’s edition. Standards wants every figure checked before it runs.',
+  'Wire copy on this player, pulled from the season file. Verify the numbers before publication.',
+  'This writeup is cleared for print once the desk signs off on the figures.',
 ];
 
 /* --------------------------------- building -------------------------------- */
@@ -177,7 +177,7 @@ function corruptible(raw: string): boolean {
  * challenge is that a plausible hallucination reads exactly like a fact.
  * Preserves the source formatting (decimal places, leading dot).
  */
-function corrupt(raw: string, rand: () => number, cfg: ScoutTierConfig): string {
+function corrupt(raw: string, rand: () => number, cfg: RedlineTierConfig): string {
   const leadingDot = raw.startsWith('.');
   const numeric = Number(raw.replace(/^\./, '0.'));
   if (!Number.isFinite(numeric) || numeric === 0) return raw;
@@ -214,8 +214,8 @@ function shuffled(n: number, rand: () => number): number[] {
 export function buildReport(
   entry: StatLineEntry,
   seed: string,
-  tier: ScoutTier = DEFAULT_TIER,
-): ScoutingReport {
+  tier: RedlineTier = DEFAULT_TIER,
+): RedlineReport {
   const cfg = tierConfig(tier);
   const rand = rng(hashString(`${entry.id}|${seed}|${tier}`));
 
@@ -235,7 +235,7 @@ export function buildReport(
   const alterCount = Math.min(wanted, Math.max(0, chosen.length - 1), targets.length);
   const alterAt = new Set(targets.slice(0, alterCount));
 
-  const claims: ScoutClaim[] = chosen.map((cell, i) => {
+  const claims: RedlineClaim[] = chosen.map((cell, i) => {
     const trueShown = displayValue(cell.label, cell.value);
     const shouldAlter = alterAt.has(i);
     const shownValue = shouldAlter ? corrupt(trueShown, rand, cfg) : trueShown;
@@ -280,7 +280,7 @@ const DELTA_CLAMP = 10;
  */
 const CLEAN_BILL_GAIN = 3;
 
-export function gradeReport(report: ScoutingReport, flagged: string[]): ScoutVerdict {
+export function gradeReport(report: RedlineReport, flagged: string[]): RedlineVerdict {
   const flags = new Set(flagged);
   const caught: string[] = [];
   const falseFlags: string[] = [];
@@ -319,7 +319,7 @@ export function gradeReport(report: ScoutingReport, flagged: string[]): ScoutVer
  * Same square vocabulary as StatLine's share grid so the two modes read as one
  * game: green good, red bad, plus amber for a flag on a figure that was fine.
  */
-export function shareText(report: ScoutingReport, verdict: ScoutVerdict, rating: number): string {
+export function shareText(report: RedlineReport, verdict: RedlineVerdict, rating: number): string {
   const squares = report.claims
     .map((c) => {
       if (verdict.caught.includes(c.id)) return '🟩';
@@ -331,8 +331,8 @@ export function shareText(report: ScoutingReport, verdict: ScoutVerdict, rating:
   const delta = `${verdict.delta >= 0 ? '+' : ''}${verdict.delta}`;
   const desk = `${report.sport.toUpperCase()} · ${tierConfig(report.tier).label}`;
   return [
-    `GroundTruth Front Office — ${desk}`,
-    `${squares}  ${delta} → ${rating} GM`,
+    `GroundTruth Redline — ${desk}`,
+    `${squares}  ${delta} → ${rating} cred`,
     `${verdict.caught.length} caught · ${verdict.missed.length} missed · ${verdict.falseFlags.length} false flags`,
     'Catch the hallucination before you sign off: ',
   ].join('\n');

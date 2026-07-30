@@ -1,15 +1,15 @@
 /**
- * Front Office progression — GM Rating and front-office titles. Pure logic;
- * hooks/useFrontOffice.ts wraps it with localStorage.
+ * Redline progression — the Credibility score and desk titles. Pure logic;
+ * hooks/useRedline.ts wraps it with localStorage.
  *
- * GM Rating is a 0–99 scout-grade scale rather than an accumulating XP score:
- * it can go down. A GM who waves through bad numbers should lose standing.
+ * Credibility is a 0–99 standing rather than an accumulating XP score: it can
+ * go down. An editor who waves through bad numbers should lose standing.
  */
 
-import type { ScoutVerdict } from '@shared/types';
+import type { RedlineVerdict } from '@shared/types';
 
-export interface FrontOfficeProfile {
-  gmRating: number;
+export interface RedlineProfile {
+  credibility: number;
   reportsReviewed: number;
   claimsCaught: number;
   claimsMissed: number;
@@ -23,8 +23,8 @@ export interface FrontOfficeProfile {
 
 export const STARTING_RATING = 50;
 
-export const EMPTY_FRONT_OFFICE: FrontOfficeProfile = {
-  gmRating: STARTING_RATING,
+export const EMPTY_REDLINE: RedlineProfile = {
+  credibility: STARTING_RATING,
   reportsReviewed: 0,
   claimsCaught: 0,
   claimsMissed: 0,
@@ -36,24 +36,24 @@ export const EMPTY_FRONT_OFFICE: FrontOfficeProfile = {
 
 /* --------------------------------- titles --------------------------------- */
 
-export interface FrontOfficeTitle {
+export interface RedlineTitle {
   name: string;
   min: number;
 }
 
-export const TITLES: FrontOfficeTitle[] = [
-  { name: 'Unpaid Intern', min: 0 },
-  { name: 'Area Scout', min: 40 },
-  { name: 'Crosschecker', min: 55 },
-  { name: 'Director of Scouting', min: 68 },
-  { name: 'Assistant GM', min: 80 },
-  { name: 'General Manager', min: 90 },
-  { name: 'Executive of the Year', min: 96 },
+export const TITLES: RedlineTitle[] = [
+  { name: 'Intern', min: 0 },
+  { name: 'Fact Checker', min: 40 },
+  { name: 'Copy Editor', min: 55 },
+  { name: 'Copy Chief', min: 68 },
+  { name: 'Standards Editor', min: 80 },
+  { name: 'Managing Editor', min: 90 },
+  { name: 'Editor-in-Chief', min: 96 },
 ];
 
 export function titleForRating(rating: number): {
-  title: FrontOfficeTitle;
-  next: FrontOfficeTitle | null;
+  title: RedlineTitle;
+  next: RedlineTitle | null;
   progress: number;
 } {
   let idx = 0;
@@ -71,15 +71,15 @@ export function titleForRating(rating: number): {
 export const RATING_MIN = 0;
 export const RATING_MAX = 99;
 
-export function applyScoutResult(
-  p: FrontOfficeProfile,
-  verdict: ScoutVerdict,
+export function applyReviewResult(
+  p: RedlineProfile,
+  verdict: RedlineVerdict,
   opts: { isDaily: boolean; today: string },
-): FrontOfficeProfile {
+): RedlineProfile {
   const clean = verdict.missed.length === 0;
   const cleanReviews = clean ? p.cleanReviews + 1 : 0;
   return {
-    gmRating: Math.max(RATING_MIN, Math.min(RATING_MAX, p.gmRating + verdict.delta)),
+    credibility: Math.max(RATING_MIN, Math.min(RATING_MAX, p.credibility + verdict.delta)),
     reportsReviewed: p.reportsReviewed + 1,
     claimsCaught: p.claimsCaught + verdict.caught.length,
     claimsMissed: p.claimsMissed + verdict.missed.length,
@@ -90,8 +90,8 @@ export function applyScoutResult(
   };
 }
 
-/** Share of altered claims the GM has ever caught — the headline credibility number. */
-export function catchRate(p: FrontOfficeProfile): number | null {
+/** Share of altered claims the checker has ever caught — the headline accuracy number. */
+export function catchRate(p: RedlineProfile): number | null {
   const seen = p.claimsCaught + p.claimsMissed;
   return seen === 0 ? null : p.claimsCaught / seen;
 }

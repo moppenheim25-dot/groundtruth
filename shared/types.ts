@@ -96,14 +96,14 @@ export interface StatLineEntry {
   aiHints?: string[];
 }
 
-/* ------------------------------- Front Office ------------------------------ */
+/* ------------------------------- Redline ------------------------------ */
 
 /**
- * One numeric assertion inside a scouting report. `trueValue` always comes from
+ * One numeric assertion inside a filed report. `trueValue` always comes from
  * the ESPN-fetched StatCell; `shownValue` differs from it only when the claim
  * was deliberately corrupted to give the player a hallucination to catch.
  */
-export interface ScoutClaim {
+export interface RedlineClaim {
   id: string;
   /** Sentence with `{v}` marking where shownValue is interpolated. */
   template: string;
@@ -115,9 +115,9 @@ export interface ScoutClaim {
 }
 
 /** Desk difficulty. Named for the job, not the setting. */
-export type ScoutTier = 'film-room' | 'part-time' | 'full-time' | 'dynasty';
+export type RedlineTier = 'rewrite' | 'copy-desk' | 'deadline' | 'final-edition';
 
-export interface ScoutingReport {
+export interface RedlineReport {
   id: string;
   entryId: string;
   player: string;
@@ -127,8 +127,8 @@ export interface ScoutingReport {
   position: string | null;
   /** Prose framing around the claims — never contains numbers. */
   intro: string;
-  claims: ScoutClaim[];
-  tier: ScoutTier;
+  claims: RedlineClaim[];
+  tier: RedlineTier;
   /**
    * How many figures the desk says are wrong, or null when the tier withholds
    * it. Withholding is the real difficulty lever: a known count turns the
@@ -137,14 +137,14 @@ export interface ScoutingReport {
   statedErrorCount: number | null;
 }
 
-export interface ScoutVerdict {
+export interface RedlineVerdict {
   /** Altered claims the player correctly flagged. */
   caught: string[];
   /** Clean claims the player wrongly flagged. */
   falseFlags: string[];
   /** Altered claims the player let through — the cardinal sin. */
   missed: string[];
-  /** GM Rating delta, already clamped. */
+  /** Credibility delta, already clamped. */
   delta: number;
   accuracy: number;
 }

@@ -1,14 +1,24 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { Hero } from './components/hero/Hero';
 import { NeatBackground } from './components/hero/NeatBackground';
 import { AgentConsole } from './components/console/AgentConsole';
-import { StatLineGame } from './components/game/StatLineGame';
-import { FrontOffice } from './components/frontoffice/FrontOffice';
 import { Reveal } from './components/motion/Reveal';
 import { CountStat } from './components/motion/CountStat';
 import { FlowButton } from './components/ui/FlowButton';
-import { statlines } from '../data/statlines';
+import { SPORT_COUNT, STATLINE_COUNT } from '../data/statlines/meta';
 import './app.css';
+
+// Both games carry the whole statlines dataset with them. Loading them lazily
+// keeps every player out of the landing page's bundle — the one page a first-time
+// visitor is guaranteed to pay for — so the dataset can grow without taxing it.
+// The landing quotes its headline figures from meta.ts instead, which is three
+// numbers rather than hundreds of kB.
+const StatLineGame = lazy(() =>
+  import('./components/game/StatLineGame').then((m) => ({ default: m.StatLineGame })),
+);
+const Redline = lazy(() =>
+  import('./components/redline/Redline').then((m) => ({ default: m.Redline })),
+);
 
 const METHOD_STEPS = [
   {
@@ -32,8 +42,6 @@ const METHOD_STEPS = [
     body: 'A grounded eval harness runs the full pipeline against questions with curl-verified answers, and reports accuracy as a number — because “it seems right” is exactly the problem.',
   },
 ];
-
-const SPORT_COUNT = new Set(statlines.map((s) => s.sport)).size;
 
 function useHashRoute(): string {
   const [route, setRoute] = useState(() => window.location.hash);
@@ -65,10 +73,10 @@ function PlatformPage({ label, children }: { label: string; children: ReactNode 
               StatLine
             </a>
             <a
-              className={`play-mode ${label === 'Front Office' ? 'on' : ''}`}
-              href="#/front-office"
+              className={`play-mode ${label === 'Redline' ? 'on' : ''}`}
+              href="#/redline"
             >
-              Front Office
+              Redline
             </a>
           </span>
         </nav>
@@ -105,7 +113,7 @@ function LandingPage() {
                   the NBA, NFL and MLB — with a Wordle-style expert card every day.
                 </p>
                 <p className="mode-detail">
-                  {statlines.length} player-seasons · every figure fetched from ESPN
+                  {STATLINE_COUNT} player-seasons · every figure fetched from ESPN
                 </p>
                 <FlowButton
                   variant="filled"
@@ -120,19 +128,19 @@ function LandingPage() {
             <Reveal delay={180}>
               <article className="mode-card glass-card">
                 <span className="mode-tag">Daily assignment</span>
-                <h3>Front Office</h3>
+                <h3>Redline</h3>
                 <p>
                   A scouting report lands on your desk carrying six numeric claims. Two of them are
                   wrong. Flag what you distrust, sign off, and find out what you let through.
                 </p>
                 <p className="mode-detail">
-                  Your GM Rating moves both ways — waving a bad number through costs more than
+                  Your Credibility moves both ways — waving a bad number through costs more than
                   flagging a good one.
                 </p>
                 <FlowButton
-                  text="Open the Scouting Desk"
+                  text="Open the Desk"
                   onClick={() => {
-                    window.location.hash = '/front-office';
+                    window.location.hash = '/redline';
                   }}
                 />
               </article>
@@ -141,7 +149,7 @@ function LandingPage() {
 
           <Reveal delay={240}>
             <p className="modes-note">
-              The wrong numbers in Front Office are planted by hand, not generated — it puts you in
+              The wrong numbers in Redline are planted by hand, not generated — it puts you in
               the seat the <a href="#engine">verification agent</a> normally occupies.
             </p>
           </Reveal>
@@ -164,7 +172,7 @@ function LandingPage() {
           <Reveal delay={200}>
             <div className="countband">
               <CountStat value={SPORT_COUNT} label="sports" />
-              <CountStat value={statlines.length} label="verified stat lines" />
+              <CountStat value={STATLINE_COUNT} label="verified stat lines" />
               <CountStat value={16} label="graded eval questions" />
             </div>
           </Reveal>
@@ -233,19 +241,32 @@ function LandingPage() {
   );
 }
 
+/**
+ * Holds the play surface's height while a game chunk arrives, so the header and
+ * footer don't collapse together and snap apart — the games are the only lazy
+ * boundary, and on a warm cache this is never seen.
+ */
+function GameFallback() {
+  return <div className="play-loading" aria-busy="true" aria-label="Loading" />;
+}
+
 export default function App() {
   const route = useHashRoute();
-  if (route.startsWith('#/front-office')) {
+  if (route.startsWith('#/redline')) {
     return (
-      <PlatformPage label="Front Office">
-        <FrontOffice />
+      <PlatformPage label="Redline">
+        <Suspense fallback={<GameFallback />}>
+          <Redline />
+        </Suspense>
       </PlatformPage>
     );
   }
   if (route.startsWith('#/play')) {
     return (
       <PlatformPage label="StatLine">
-        <StatLineGame />
+        <Suspense fallback={<GameFallback />}>
+          <StatLineGame />
+        </Suspense>
       </PlatformPage>
     );
   }

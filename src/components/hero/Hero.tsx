@@ -1,16 +1,16 @@
 import { NeatBackground } from './NeatBackground';
 import { FlowButton } from '../ui/FlowButton';
 import { useGameProfile } from '../../hooks/useGameProfile';
-import { useFrontOffice } from '../../hooks/useFrontOffice';
+import { useRedline } from '../../hooks/useRedline';
 import { tierForXp } from '../../lib/profile';
-import { titleForRating } from '../../lib/frontOffice';
+import { titleForRating } from '../../lib/credibility';
 import './hero.css';
 
 export function Hero() {
   const { profile } = useGameProfile();
-  const { profile: fo } = useFrontOffice();
+  const { profile: fo } = useRedline();
   const { tier } = tierForXp(profile.xp);
-  const { title } = titleForRating(fo.gmRating);
+  const { title } = titleForRating(fo.credibility);
 
   return (
     <header className="hero">
@@ -25,8 +25,8 @@ export function Hero() {
           <a className="rise" style={{ animationDelay: '90ms' }} href="#/play">
             StatLine
           </a>
-          <a className="rise" style={{ animationDelay: '140ms' }} href="#/front-office">
-            Front Office
+          <a className="rise" style={{ animationDelay: '140ms' }} href="#/redline">
+            Redline
           </a>
           <a className="rise" style={{ animationDelay: '190ms' }} href="#engine">
             The engine
@@ -68,9 +68,9 @@ export function Hero() {
             }}
           />
           <FlowButton
-            text="Enter the Front Office"
+            text="Open the Desk"
             onClick={() => {
-              window.location.hash = '/front-office';
+              window.location.hash = '/redline';
             }}
           />
         </div>
@@ -84,7 +84,7 @@ export function Hero() {
             {tier.name} · {profile.xp.toLocaleString()} XP
           </span>
           <span className="glass-pill hero-chip">
-            GM {fo.gmRating} · {title.name}
+            GM {fo.credibility} · {title.name}
           </span>
         </div>
       </div>

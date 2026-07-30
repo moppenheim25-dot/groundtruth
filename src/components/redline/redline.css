@@ -1,8 +1,8 @@
-/* Front Office — the scouting desk. Deliberately reads like a document under
+/* Redline — the copy desk. Deliberately reads like a document under
    review rather than a game board: paper surface, monospace figures, and a
    flag/strike vocabulary that matches the verification panel. */
 
-.fo {
+.rl {
   padding: var(--space-section) var(--space-gutter);
   max-width: 76rem;
   margin: 0 auto;
@@ -11,7 +11,7 @@
 
 /* ---------------------------------- head ---------------------------------- */
 
-.fo-head {
+.rl-head {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -19,29 +19,29 @@
   flex-wrap: wrap;
 }
 
-.fo-head-main {
+.rl-head-main {
   flex: 1 1 28rem;
 }
 
-.fo-kicker {
+.rl-kicker {
   color: var(--color-text-faint);
 }
 
-.fo-title {
+.rl-title {
   font-family: var(--font-display);
   font-size: var(--text-h2);
   line-height: 0.95;
   margin-top: 0.35rem;
 }
 
-.fo-sub {
+.rl-sub {
   color: var(--color-text-dim);
   max-width: 40rem;
   margin-top: 0.8rem;
 }
 
 /* GM Rating sits opposite the title as the standing scoreboard. */
-.fo-rating {
+.rl-rating {
   flex: 0 0 auto;
   display: grid;
   justify-items: start;
@@ -54,26 +54,26 @@
   box-shadow: var(--shadow-soft);
 }
 
-.fo-rating-n {
+.rl-rating-n {
   font-family: var(--font-display);
   font-size: 3.2rem;
   line-height: 0.9;
   font-variant-numeric: tabular-nums;
 }
 
-.fo-rating-label {
+.rl-rating-label {
   font-size: var(--text-label);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--color-text-faint);
 }
 
-.fo-rating-title {
+.rl-rating-title {
   font-weight: 600;
   margin-top: 0.35rem;
 }
 
-.fo-rating-bar {
+.rl-rating-bar {
   display: block;
   width: 100%;
   height: 4px;
@@ -83,7 +83,7 @@
   overflow: hidden;
 }
 
-.fo-rating-bar > span {
+.rl-rating-bar > span {
   display: block;
   height: 100%;
   background: var(--color-warm);
@@ -91,20 +91,20 @@
   transition: transform var(--duration-normal) var(--ease-out-expo);
 }
 
-.fo-rating-next {
+.rl-rating-next {
   font-size: 0.78rem;
   color: var(--color-text-faint);
 }
 
 /* --------------------------------- modes ---------------------------------- */
 
-.fo-modes {
+.rl-modes {
   display: flex;
   gap: 0.5rem;
   margin: 1.8rem 0 1.4rem;
 }
 
-.fo-mode {
+.rl-mode {
   padding: 0.55rem 1.1rem;
   border: 1px solid var(--color-line);
   border-radius: var(--radius-pill);
@@ -119,17 +119,17 @@
     border-color var(--duration-micro) var(--ease-micro);
 }
 
-.fo-mode:hover {
+.rl-mode:hover {
   transform: translateY(-2px);
   box-shadow: var(--shadow-soft);
   color: var(--color-text);
 }
 
-.fo-mode:active {
+.rl-mode:active {
   transform: scale(var(--press-scale));
 }
 
-.fo-mode.on {
+.rl-mode.on {
   background: var(--color-warm);
   border-color: var(--color-warm);
   color: var(--color-on-accent);
@@ -137,19 +137,19 @@
 
 /* --------------------------------- setup ---------------------------------- */
 
-.fo-setup {
+.rl-setup {
   margin-bottom: 1.4rem;
   display: grid;
   gap: 0.7rem;
 }
 
-.fo-picker {
+.rl-picker {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
 }
 
-.fo-chip {
+.rl-chip {
   padding: 0.45rem 0.9rem;
   border: 1px solid var(--color-line);
   border-radius: var(--radius-pill);
@@ -166,30 +166,30 @@
     border-color var(--duration-micro) var(--ease-micro);
 }
 
-.fo-chip:hover {
+.rl-chip:hover {
   transform: translateY(-2px);
   box-shadow: var(--shadow-soft);
   color: var(--color-text);
 }
 
-.fo-chip:active {
+.rl-chip:active {
   transform: scale(var(--press-scale));
 }
 
-.fo-chip.on {
+.rl-chip.on {
   background: var(--color-warm);
   border-color: var(--color-warm);
   color: var(--color-on-accent);
 }
 
 /* Difficulty reads as a job ladder, so each rung carries its own brief. */
-.fo-tiers {
+.rl-tiers {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
   gap: 0.5rem;
 }
 
-.fo-tier {
+.rl-tier {
   display: grid;
   gap: 0.15rem;
   padding: 0.75rem 0.9rem;
@@ -205,42 +205,42 @@
     border-color var(--duration-micro) var(--ease-micro);
 }
 
-.fo-tier:hover {
+.rl-tier:hover {
   transform: translateY(-2px);
   box-shadow: var(--shadow-soft);
 }
 
-.fo-tier:active {
+.rl-tier:active {
   transform: scale(var(--press-scale));
 }
 
-.fo-tier-label {
+.rl-tier-label {
   font-weight: 650;
   color: var(--color-text);
 }
 
-.fo-tier-blurb {
+.rl-tier-blurb {
   font-size: 0.75rem;
   color: var(--color-text-faint);
   line-height: 1.4;
 }
 
-.fo-tier.on {
+.rl-tier.on {
   background: var(--color-warm);
   border-color: var(--color-warm);
 }
 
-.fo-tier.on .fo-tier-label {
+.rl-tier.on .rl-tier-label {
   color: var(--color-on-accent);
 }
 
-.fo-tier.on .fo-tier-blurb {
+.rl-tier.on .rl-tier-blurb {
   color: color-mix(in srgb, var(--color-on-accent) 72%, transparent);
 }
 
 /* --------------------------------- layout --------------------------------- */
 
-.fo-body {
+.rl-body {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 19rem;
   gap: 1.6rem;
@@ -248,14 +248,14 @@
 }
 
 @media (max-width: 900px) {
-  .fo-body {
+  .rl-body {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
 /* -------------------------------- report ---------------------------------- */
 
-.fo-report {
+.rl-report {
   padding: 1.6rem 1.7rem;
   border: 1px solid var(--color-line);
   border-radius: var(--radius-card);
@@ -263,7 +263,7 @@
   box-shadow: var(--shadow-raise);
 }
 
-.fo-report-head {
+.rl-report-head {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -272,19 +272,19 @@
   border-bottom: 1px solid var(--color-line);
 }
 
-.fo-report-player {
+.rl-report-player {
   font-family: var(--font-display);
   font-size: 2rem;
   line-height: 1;
 }
 
-.fo-report-meta {
+.rl-report-meta {
   margin-top: 0.35rem;
   font-size: 0.85rem;
   color: var(--color-text-faint);
 }
 
-.fo-report-stamp {
+.rl-report-stamp {
   font-family: var(--font-mono);
   font-size: 0.68rem;
   letter-spacing: 0.14em;
@@ -296,7 +296,7 @@
   white-space: nowrap;
 }
 
-.fo-report-intro {
+.rl-report-intro {
   margin: 1rem 0 0.4rem;
   color: var(--color-text-dim);
   font-size: 0.95rem;
@@ -304,20 +304,20 @@
 
 /* --------------------------------- claims --------------------------------- */
 
-.fo-claims {
+.rl-claims {
   list-style: none;
   margin-top: 0.6rem;
 }
 
-.fo-claim {
+.rl-claim {
   border-bottom: 1px solid var(--color-line);
 }
 
-.fo-claim:last-child {
+.rl-claim:last-child {
   border-bottom: 0;
 }
 
-.fo-claim-btn {
+.rl-claim-btn {
   display: flex;
   align-items: baseline;
   gap: 0.75rem;
@@ -331,16 +331,16 @@
   transition: background var(--duration-micro) var(--ease-micro);
 }
 
-.fo-claim-btn:hover:not(:disabled) {
+.rl-claim-btn:hover:not(:disabled) {
   background: var(--color-verified-dim);
 }
 
-.fo-claim-btn:disabled {
+.rl-claim-btn:disabled {
   cursor: default;
 }
 
 /* The flag checkbox. Empty square -> filled square, no colour needed. */
-.fo-claim-mark {
+.rl-claim-mark {
   flex: 0 0 auto;
   width: 15px;
   height: 15px;
@@ -352,29 +352,29 @@
     border-color var(--duration-micro) var(--ease-micro);
 }
 
-.fo-claim.flagged .fo-claim-mark {
+.rl-claim.flagged .rl-claim-mark {
   background: var(--color-verified);
   border-color: var(--color-verified);
 }
 
-.fo-claim-text {
+.rl-claim-text {
   flex: 1 1 auto;
 }
 
-.fo-claim-value {
+.rl-claim-value {
   font-family: var(--font-mono);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
-.fo-claim-value.struck {
+.rl-claim-value.struck {
   text-decoration: line-through;
   text-decoration-thickness: 2px;
   color: var(--color-killed);
 }
 
 /* The corrected figure, shown only after sign-off. */
-.fo-claim-fix {
+.rl-claim-fix {
   font-family: var(--font-mono);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -385,7 +385,7 @@
   color: var(--color-on-accent);
 }
 
-.fo-claim-stat {
+.rl-claim-stat {
   flex: 0 0 auto;
   font-family: var(--font-mono);
   font-size: 0.66rem;
@@ -394,7 +394,7 @@
   white-space: nowrap;
 }
 
-.fo-claim-note {
+.rl-claim-note {
   display: block;
   padding: 0 0.2rem 0.8rem 2.35rem;
   font-size: 0.8rem;
@@ -402,21 +402,21 @@
 }
 
 /* Post-review states carry meaning through weight and rule, not hue. */
-.fo-claim.caught .fo-claim-note,
-.fo-claim.missed .fo-claim-note {
+.rl-claim.caught .rl-claim-note,
+.rl-claim.missed .rl-claim-note {
   color: var(--color-text-dim);
   font-weight: 600;
 }
 
 /* The one that got through is the row worth emphasising — a wash rather than a
    side rail, which reads as a document annotation instead of a dashboard card. */
-.fo-claim.missed {
+.rl-claim.missed {
   background: var(--color-verified-dim);
 }
 
 /* --------------------------------- panel ---------------------------------- */
 
-.fo-panel {
+.rl-panel {
   padding: 1.3rem 1.4rem;
   border: 1px solid var(--color-line);
   border-radius: var(--radius-card);
@@ -426,25 +426,25 @@
   top: 1.5rem;
 }
 
-.fo-panel-worth {
+.rl-panel-worth {
   color: var(--color-text-faint);
 }
 
 /* The brief is the tier's tell — whether the desk discloses the error count. */
-.fo-panel-brief {
+.rl-panel-brief {
   margin-top: 0.6rem;
   font-weight: 600;
   color: var(--color-text);
   font-size: 0.92rem;
 }
 
-.fo-panel-hint {
+.rl-panel-hint {
   margin: 0.4rem 0 1rem;
   color: var(--color-text-dim);
   font-size: 0.92rem;
 }
 
-.fo-panel-fine {
+.rl-panel-fine {
   margin-top: 0.9rem;
   font-size: 0.78rem;
   color: var(--color-text-faint);
@@ -453,10 +453,10 @@
 /* -------------------------------- verdict --------------------------------- */
 
 /* Each claim's verdict settles as it resolves, so the sequence has a beat. */
-.fo-claim.caught,
-.fo-claim.missed,
-.fo-claim.clean,
-.fo-claim.false-flag {
+.rl-claim.caught,
+.rl-claim.missed,
+.rl-claim.clean,
+.rl-claim.false-flag {
   animation: foSettle 320ms var(--ease-out-expo) both;
 }
 
@@ -471,7 +471,7 @@
   }
 }
 
-.fo-verdict-checking {
+.rl-verdict-checking {
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -479,12 +479,12 @@
   color: var(--color-text-dim);
 }
 
-.fo-verdict-dots {
+.rl-verdict-dots {
   display: inline-flex;
   gap: 3px;
 }
 
-.fo-verdict-dots i {
+.rl-verdict-dots i {
   width: 4px;
   height: 4px;
   border-radius: 50%;
@@ -492,11 +492,11 @@
   animation: foPulse 1.1s var(--ease-micro) infinite;
 }
 
-.fo-verdict-dots i:nth-child(2) {
+.rl-verdict-dots i:nth-child(2) {
   animation-delay: 0.15s;
 }
 
-.fo-verdict-dots i:nth-child(3) {
+.rl-verdict-dots i:nth-child(3) {
   animation-delay: 0.3s;
 }
 
@@ -510,41 +510,41 @@
   }
 }
 
-.fo-verdict.done {
+.rl-verdict.done {
   animation: foSettle 320ms var(--ease-out-expo) both;
 }
 
-.fo-verdict-delta {
+.rl-verdict-delta {
   display: flex;
   align-items: baseline;
   gap: 0.5rem;
 }
 
-.fo-verdict-delta span:first-child {
+.rl-verdict-delta span:first-child {
   font-family: var(--font-display);
   font-size: 2.6rem;
   line-height: 0.9;
   font-variant-numeric: tabular-nums;
 }
 
-.fo-verdict-delta .down {
+.rl-verdict-delta .down {
   color: var(--color-killed);
 }
 
-.fo-verdict-delta-label {
+.rl-verdict-delta-label {
   font-size: var(--text-label);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--color-text-faint);
 }
 
-.fo-verdict-rows {
+.rl-verdict-rows {
   list-style: none;
   margin: 1rem 0;
   border-top: 1px solid var(--color-line);
 }
 
-.fo-verdict-rows li {
+.rl-verdict-rows li {
   display: flex;
   justify-content: space-between;
   padding: 0.5rem 0;
@@ -553,19 +553,19 @@
   color: var(--color-text-dim);
 }
 
-.fo-verdict-rows strong {
+.rl-verdict-rows strong {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   color: var(--color-text);
 }
 
-.fo-verdict-line {
+.rl-verdict-line {
   font-size: 0.9rem;
   color: var(--color-text-dim);
   margin-bottom: 1rem;
 }
 
-.fo-verdict-actions {
+.rl-verdict-actions {
   display: grid;
   gap: 0.6rem;
   justify-items: start;
@@ -573,7 +573,7 @@
 
 /* --------------------------------- recap ---------------------------------- */
 
-.fo-recap {
+.rl-recap {
   padding: 1.5rem 1.6rem;
   border: 1px solid var(--color-line);
   border-radius: var(--radius-card);
@@ -581,19 +581,19 @@
   box-shadow: var(--shadow-soft);
 }
 
-.fo-recap-line {
+.rl-recap-line {
   font-family: var(--font-display);
   font-size: 1.5rem;
 }
 
-.fo-recap-grid {
+.rl-recap-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
   gap: 0.8rem;
   margin: 1.2rem 0;
 }
 
-.fo-recap-stat {
+.rl-recap-stat {
   display: grid;
   gap: 0.15rem;
   padding: 0.9rem 1rem;
@@ -602,21 +602,21 @@
   background: var(--color-surface);
 }
 
-.fo-recap-value {
+.rl-recap-value {
   font-family: var(--font-display);
   font-size: 1.7rem;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
 
-.fo-recap-label {
+.rl-recap-label {
   font-size: var(--text-label);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-text-faint);
 }
 
-.fo-recap-next {
+.rl-recap-next {
   font-size: 0.85rem;
   color: var(--color-text-faint);
   margin-bottom: 1rem;
@@ -624,7 +624,7 @@
 
 /* ------------------------------- provenance ------------------------------- */
 
-.fo-provenance {
+.rl-provenance {
   margin-top: 2rem;
   padding-top: 1.2rem;
   border-top: 1px solid var(--color-line);
@@ -633,34 +633,34 @@
   max-width: 46rem;
 }
 
-.fo-provenance a {
+.rl-provenance a {
   color: var(--color-text-dim);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fo-mode:hover,
-  .fo-mode:active,
-  .fo-chip:hover,
-  .fo-chip:active,
-  .fo-tier:hover,
-  .fo-tier:active {
+  .rl-mode:hover,
+  .rl-mode:active,
+  .rl-chip:hover,
+  .rl-chip:active,
+  .rl-tier:hover,
+  .rl-tier:active {
     transform: none;
   }
 
-  .fo-rating-bar > span {
+  .rl-rating-bar > span {
     transition: none;
   }
 
   /* The staggered reveal is skipped in JS; kill the per-row settle too. */
-  .fo-claim.caught,
-  .fo-claim.missed,
-  .fo-claim.clean,
-  .fo-claim.false-flag,
-  .fo-verdict.done {
+  .rl-claim.caught,
+  .rl-claim.missed,
+  .rl-claim.clean,
+  .rl-claim.false-flag,
+  .rl-verdict.done {
     animation: none;
   }
 
-  .fo-verdict-dots i {
+  .rl-verdict-dots i {
     animation: none;
     opacity: 0.6;
   }

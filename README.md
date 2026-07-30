@@ -16,11 +16,11 @@ project — the dataset, the games, and the agent.
 
 ---
 
-## Front Office — catch the hallucination
+## Redline — catch the hallucination
 
-![Front Office: a scouting report with two planted errors, both caught](docs/media/front-office.jpg)
+![Redline: a filed report with two planted errors, both caught](docs/media/redline.jpg)
 
-A scouting report lands on your desk carrying six numeric claims. Some of them are
+A filed report lands on your desk carrying six numeric claims. Some of them are
 wrong. Flag what you don't trust, sign off, and find out what you let through.
 
 This is the project's thesis turned into a game — the verification agent's job, done by
@@ -36,19 +36,19 @@ how many errors there are:
 | Film Room | exactly 2, disclosed | ~33% |
 | Part-time | exactly 2, disclosed | ~21% |
 | Full-time | 1–3, **withheld** | ~13% |
-| Dynasty GM | 0–3, **withheld** | ~9% |
+| Final Edition | 0–3, **withheld** | ~9% |
 
-On Dynasty, roughly a quarter of reports are **completely clean**. Flagging a good
-number is a real failure, not a free guess. Your GM Rating moves both ways: catching an
+On Final Edition, roughly a quarter of reports are **completely clean**. Flagging a good
+number is a real failure, not a free guess. Your Credibility moves both ways: catching an
 error pays, waving one through costs more, and correctly passing a clean report pays as
 much as a catch.
 
 ## Reaching the top tier drops the house lights
 
-![Dynasty GM: the play surface re-themed dark, a missed error struck and corrected](docs/media/dynasty-lights-down.jpg)
+![Final Edition: the play surface re-themed dark, a missed error struck and corrected](docs/media/final-edition-lights-down.jpg)
 
 Both modes dim the whole play surface at their hardest setting — StatLine's **Expert**,
-Front Office's **Dynasty GM**. It is one CSS scope overriding design tokens on `<body>`,
+Redline's **Final Edition**. It is one CSS scope overriding design tokens on `<body>`,
 so the HUD, panels, pickers, report, buttons and type all re-theme at once. There is not
 a single per-component dark variant in the codebase.
 
@@ -110,8 +110,8 @@ npm install
 npm run dev            # web on :5173, API on :8787
 ```
 
-Both games work fully with no API key and no backend — the dataset is compiled into the
-bundle at build time.
+Both games work fully with no API key and no backend — the dataset is compiled in at
+build time and loaded lazily when you enter a game.
 
 ```bash
 # the agent's live mode and replay recording need a key:
@@ -136,12 +136,20 @@ is unavailable rather than failing.
 ## Repo map
 
 ```
-shared/types.ts     the contract — events, replays, verification, eval, scouting
+shared/types.ts     the contract — events, replays, verification, eval, redline
 server/             mlb.ts (tools) · agent.ts (loop + verifier) · index.ts (SSE API) · record.ts
 eval/               grounded questions + harness → results.json
 scripts/            build-statlines.ts — fetches the dataset from ESPN
-src/lib/            scouting.ts (report generation + grading) · profile.ts · frontOffice.ts
-src/components/     frontoffice/ · game/ · card/ · console/ · hero/
-data/statlines/     the 178-record dataset (generated)
+src/lib/            redline.ts (report generation + grading) · credibility.ts · profile.ts
+src/components/     redline/ · game/ · card/ · console/ · hero/
+data/statlines/     index.ts — the 178-record dataset · meta.ts — headline counts only
 data/replays/       recorded agent runs (generate with npm run record)
 ```
+
+## A note on the bundle
+
+The dataset is hundreds of kB and grows every time a player is added, so it is kept
+out of the landing page entirely. Both games are `lazy()`-loaded, which lets the
+bundler hoist the dataset they share into a chunk the landing page never requests;
+the landing quotes its headline figures from a generated `meta.ts` holding three
+numbers. The result is a landing bundle that gets *smaller* as the dataset grows.
