@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { statlines } from '../../../data/statlines';
+import { NeatBackground } from './NeatBackground';
 import { useGameProfile } from '../../hooks/useGameProfile';
 import { isCorrect } from '../../lib/statline';
 import { tierForXp } from '../../lib/profile';
@@ -82,11 +83,12 @@ export function Hero() {
 
   return (
     <header className="hero">
-      <div className="hero-aura" aria-hidden="true" />
+      <NeatBackground />
+      <div className="hero-fade" aria-hidden="true" />
 
       <nav className="hero-nav" aria-label="Main navigation">
         <span className="hero-wordmark rise" style={{ animationDelay: '0ms' }}>
-          Ground<em className="chrome">Truth</em>
+          Ground<em>Truth</em>
         </span>
         <div className="hero-nav-links">
           <a className="rise" style={{ animationDelay: '90ms' }} href="#/play">
@@ -113,9 +115,9 @@ export function Hero() {
         </p>
 
         <h1 className="hero-title rise" style={{ animationDelay: '340ms' }}>
-          <span className="chrome">Guess the player.</span>
+          Guess the player.
           <br />
-          <span className="chrome">Trust the numbers.</span>
+          Trust the numbers.
         </h1>
 
         <div className="hero-statline glass-strong rise" style={{ animationDelay: '460ms' }}>

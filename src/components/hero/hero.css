@@ -4,30 +4,30 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background:
-    radial-gradient(60% 50% at 50% 0%, #ffffff, transparent 70%),
-    linear-gradient(180deg, #eef0f4 0%, #e4e7ee 55%, #dde1e9 100%);
+  background: #f3eaea; /* cream fallback shown under the animated gradient canvas */
 }
 
-/* soft drifting steel aura + faint grid — futuristic light atmosphere */
-.hero-aura {
+/* animated WebGL gradient background (@firecms/neat) */
+.hero-neat {
   position: absolute;
-  inset: -20%;
-  background:
-    radial-gradient(38% 40% at 72% 18%, rgba(255, 255, 255, 0.9), transparent 60%),
-    radial-gradient(40% 42% at 22% 82%, rgba(190, 200, 220, 0.5), transparent 62%);
-  filter: blur(20px);
-  animation: heroDrift 24s ease-in-out infinite alternate;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  display: block;
   pointer-events: none;
 }
 
-@keyframes heroDrift {
-  from {
-    transform: translate3d(-2%, -1%, 0) scale(1);
-  }
-  to {
-    transform: translate3d(3%, 2%, 0) scale(1.08);
-  }
+/* melt the warm hero into the cool page below so it reads as one moment */
+.hero-fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 34%;
+  z-index: 1;
+  background: linear-gradient(to bottom, transparent, var(--color-bg));
+  pointer-events: none;
 }
 
 /* --------------------------------- nav ------------------------------------ */
@@ -61,7 +61,7 @@
 
 .hero-nav-links a {
   text-decoration: none;
-  color: var(--color-text-dim);
+  color: var(--color-text);
   transition: color var(--duration-fast) ease;
 }
 
@@ -91,12 +91,27 @@
   width: 100%;
 }
 
+/* soft cream halo so black type reads over the busy gradient, edges stay vivid */
+.hero-inner::before {
+  content: '';
+  position: absolute;
+  inset: -6% -8%;
+  z-index: -1;
+  background: radial-gradient(
+    58% 52% at 50% 46%,
+    rgba(246, 240, 238, 0.62),
+    rgba(246, 240, 238, 0) 72%
+  );
+  filter: blur(14px);
+  pointer-events: none;
+}
+
 .hero-kicker {
   font-family: var(--font-mono);
   font-size: 0.8rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--color-text-faint);
+  color: #363b45;
   margin: 0;
 }
 
@@ -105,6 +120,8 @@
   line-height: 0.92;
   letter-spacing: -0.01em;
   margin: 0;
+  color: #111318;
+  text-shadow: 0 1px 26px rgba(246, 240, 238, 0.5);
 }
 
 /* ------------------------- living stat-line panel ------------------------- */
@@ -326,7 +343,7 @@
   gap: 0.3rem;
   padding-bottom: 1.4rem;
   text-decoration: none;
-  color: var(--color-text-faint);
+  color: #3a3f48;
   font-family: var(--font-mono);
   font-size: 0.68rem;
   letter-spacing: 0.16em;
