@@ -105,6 +105,15 @@ export function FrontOffice() {
     setCopied(false);
   }
 
+  // Dynasty is this mode's hardest desk, so it drops the house lights the way
+  // StatLine's Expert does. The dark skin lives on <body> because the whole play
+  // surface changes, not just the panel — see the token override in app.css.
+  useEffect(() => {
+    if (activeTier !== 'dynasty') return;
+    document.body.setAttribute('data-intensity', 'dynasty');
+    return () => document.body.removeAttribute('data-intensity');
+  }, [activeTier]);
+
   // Claims resolve one at a time so the verdict lands as a sequence rather than
   // a dump — this is Front Office's equivalent of StatLine's card flip.
   const claimCount = report?.claims.length ?? 0;

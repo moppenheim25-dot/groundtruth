@@ -51,12 +51,13 @@
   width: 100%;
 }
 
-/* ------------------------- expert: lights down ----------------------------
-   Picking Expert re-skins the play surface dark. Because the design is
-   token-driven, overriding the tokens on .play-page re-themes the HUD, panels,
-   pickers, buttons and type in one place — no per-component dark variants.
-   Set by StatLineGame via <body data-intensity="expert">. */
-body[data-intensity='expert'] .play-page {
+/* ------------------------- top tier: lights down --------------------------
+   Reaching either mode's hardest tier re-skins the play surface dark. Because
+   the design is token-driven, overriding the tokens on .play-page re-themes the
+   HUD, panels, pickers, buttons and type in one place — no per-component dark
+   variants. Set via <body data-intensity="…"> by StatLineGame ('expert') and
+   FrontOffice ('dynasty'); each surface keeps its own vocabulary for the tier. */
+body:is([data-intensity='expert'], [data-intensity='dynasty']) .play-page {
   --color-bg: #0d0f13;
   --color-bg-raise: #151920;
   --color-surface: #191d25;
@@ -112,7 +113,7 @@ body[data-intensity='expert'] .card-scene .card-face {
 }
 
 /* Ambient wash was graphite-on-light; invert it to a faint glow on black. */
-body[data-intensity='expert'] .play-aura {
+body:is([data-intensity='expert'], [data-intensity='dynasty']) .play-aura {
   background:
     radial-gradient(36% 42% at 84% 8%, rgba(238, 241, 246, 0.09), transparent 62%),
     radial-gradient(42% 48% at 10% 72%, rgba(168, 176, 189, 0.07), transparent 64%),
@@ -123,7 +124,12 @@ body[data-intensity='expert'] .play-aura {
 .play-page,
 .play-page .hud,
 .play-page .game-recap,
-.play-page .game-panel {
+.play-page .game-panel,
+.play-page .fo-report,
+.play-page .fo-panel,
+.play-page .fo-rating,
+.play-page .fo-tier,
+.play-page .fo-chip {
   transition:
     background-color 480ms var(--ease-out-expo),
     border-color 480ms var(--ease-out-expo),
@@ -134,7 +140,12 @@ body[data-intensity='expert'] .play-aura {
   .play-page,
   .play-page .hud,
   .play-page .game-recap,
-  .play-page .game-panel {
+  .play-page .game-panel,
+  .play-page .fo-report,
+  .play-page .fo-panel,
+  .play-page .fo-rating,
+  .play-page .fo-tier,
+  .play-page .fo-chip {
     transition-duration: 1ms;
   }
 }

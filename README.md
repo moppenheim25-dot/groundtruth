@@ -43,14 +43,22 @@ number is a real failure, not a free guess. Your GM Rating moves both ways: catc
 error pays, waving one through costs more, and correctly passing a clean report pays as
 much as a catch.
 
+## Reaching the top tier drops the house lights
+
+![Dynasty GM: the play surface re-themed dark, a missed error struck and corrected](docs/media/dynasty-lights-down.jpg)
+
+Both modes dim the whole play surface at their hardest setting — StatLine's **Expert**,
+Front Office's **Dynasty GM**. It is one CSS scope overriding design tokens on `<body>`,
+so the HUD, panels, pickers, report, buttons and type all re-theme at once. There is not
+a single per-component dark variant in the codebase.
+
+The correction chip inverts for free: light pill, dark label. That is the argument for
+semantic tokens over hard-coded colour, made visible.
+
 ## StatLine — name the season
 
 One season stripped to its numbers, four guesses to name the player, across the NBA, NFL
 and MLB. A Wordle-style expert card every day.
-
-Picking **Expert** drops the lights on the whole play surface. Because the design is
-token-driven, one scope override re-themes the HUD, panels, pickers, buttons and type at
-once — no per-component dark variants.
 
 ## The dataset
 

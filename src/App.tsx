@@ -201,7 +201,7 @@ function LandingPage() {
             </p>
             <a
               className="glass-pill evalband-link"
-              href="https://github.com/YOUR_GITHUB/groundtruth"
+              href="https://github.com/moppenheim25-dot/groundtruth"
               target="_blank"
               rel="noreferrer"
             >
@@ -217,10 +217,14 @@ function LandingPage() {
           TypeScript end-to-end, no agent frameworks.
         </p>
         <p className="footer-links">
-          <a href="https://github.com/YOUR_GITHUB" target="_blank" rel="noreferrer">
+          <a href="https://github.com/moppenheim25-dot" target="_blank" rel="noreferrer">
             GitHub
           </a>
-          <a href="https://www.linkedin.com/in/YOUR_LINKEDIN" target="_blank" rel="noreferrer">
+          <a
+            href="https://www.linkedin.com/in/matthew-oppenheim-620339287"
+            target="_blank"
+            rel="noreferrer"
+          >
             LinkedIn
           </a>
         </p>

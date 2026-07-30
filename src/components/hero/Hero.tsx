@@ -34,7 +34,7 @@ export function Hero() {
           <a
             className="glass-pill hero-nav-cta rise"
             style={{ animationDelay: '210ms' }}
-            href="https://github.com/YOUR_GITHUB/groundtruth"
+            href="https://github.com/moppenheim25-dot/groundtruth"
             target="_blank"
             rel="noreferrer"
           >
