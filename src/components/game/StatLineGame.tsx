@@ -106,17 +106,22 @@ export function StatLineGame() {
   const diffMeta = DIFFICULTIES.find((d) => d.key === activeDifficulty) ?? DIFFICULTIES[0];
   const isTimed = mode === 'endless' && timed;
 
-  const resetRound = useCallback(() => {
+  // Everything that selects a different card identifies a round. Resetting
+  // during render rather than in an effect matters: `entry` is a useMemo that
+  // updates the instant `cursor` moves, so an effect-based reset leaves one
+  // committed frame where the previous round's 'won' status is applied to the
+  // NEW entry — which flashes the next answer on the flipped card.
+  const roundKey = `${mode}|${sport}|${difficulty}|${timed}|${cursor}`;
+  const [activeRound, setActiveRound] = useState(roundKey);
+
+  if (activeRound !== roundKey) {
+    setActiveRound(roundKey);
     setGuesses([]);
     setStatus('playing');
     setInput('');
     setCopied(false);
     setTimeLeft(TIMED_SECONDS);
-  }, []);
-
-  useEffect(() => {
-    resetRound();
-  }, [mode, sport, difficulty, timed, cursor, resetRound]);
+  }
 
   const finish = useCallback(
     (won: boolean, finalGuesses: string[], earnedPoints: number) => {
@@ -293,6 +298,10 @@ export function StatLineGame() {
         <div className="game-play rise" style={{ animationDelay: '160ms' }}>
           <div className="game-card-col">
             <StatCard
+              // Remount per card so the flip starts fresh at face-down. Without
+              // this the shared element transitions 180deg -> 0deg, rotating the
+              // next player's name away in full view.
+              key={entry.id}
               sport={entry.sport}
               season={entry.season}
               line={entry.line}
