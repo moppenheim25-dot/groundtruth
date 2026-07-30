@@ -1,0 +1,184 @@
+/* DynamicButton — token-CSS port of 21st.dev "Dynamic Button" by @dqnamo
+   (https://21st.dev/@dqnamo/components/dynamic-button).
+
+   The original ships Tailwind utilities + motion/react. Neither is used here:
+   - Tailwind's neutral scale maps onto our tokens (neutral-950 -> --color-verified,
+     white -> --color-surface, neutral-200/300 -> --color-line/-bright,
+     neutral-50 -> --color-surface-2).
+   - The motion/react spring width becomes a CSS `width` transition over the
+     JS-measured target; AnimatePresence's popLayout crossfade becomes the two
+     keyframe sets below, driven by the swap state in DynamicButton.tsx.
+
+   Matched pair: --primary is filled ink by default (primary destinations, so it
+   never reads as another glass chip) and lifts to a lighter ink on hover;
+   --secondary is the light glass outline for repeat actions. Both stay
+   monochrome — no warm accent. */
+
+.dyn-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  overflow: hidden;
+  white-space: nowrap;
+  padding: 0.7rem 1.5rem;
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition:
+    width var(--duration-normal) var(--ease-out-expo),
+    background-color var(--duration-fast) var(--ease-out-expo),
+    border-color var(--duration-fast) var(--ease-out-expo),
+    color var(--duration-fast) var(--ease-out-expo),
+    box-shadow var(--duration-fast) var(--ease-out-expo),
+    transform var(--duration-fast) var(--ease-out-expo);
+}
+
+.dyn-button--full {
+  width: 100%;
+}
+
+.dyn-button:active {
+  transform: scale(0.97);
+}
+
+.dyn-button:focus-visible {
+  outline: 2px solid var(--color-verified);
+  outline-offset: 2px;
+}
+
+/* ---- primary: filled ink, lighter ink on hover ---- */
+.dyn-button--primary {
+  background: var(--color-verified);
+  border-color: var(--color-verified);
+  color: var(--color-on-accent);
+  box-shadow:
+    0 1px 2px color-mix(in srgb, var(--color-verified) 20%, transparent),
+    0 10px 22px -10px color-mix(in srgb, var(--color-verified) 45%, transparent);
+}
+
+.dyn-button--primary:hover {
+  background: color-mix(in srgb, var(--color-verified) 84%, var(--color-surface));
+  border-color: color-mix(in srgb, var(--color-verified) 84%, var(--color-surface));
+  box-shadow:
+    0 1px 2px color-mix(in srgb, var(--color-verified) 26%, transparent),
+    0 12px 26px -10px color-mix(in srgb, var(--color-verified) 55%, transparent);
+}
+
+/* ---- secondary: glass outline ---- */
+.dyn-button--secondary {
+  background: color-mix(in srgb, var(--color-surface) 78%, transparent);
+  border-color: var(--color-line);
+  color: var(--color-text);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--color-verified) 8%, transparent);
+}
+
+.dyn-button--secondary:hover {
+  background: var(--color-surface-2);
+  border-color: var(--color-line-bright);
+}
+
+/* ---- content stacks ---- */
+.dyn-button__content {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.dyn-button__stack {
+  position: relative;
+  display: inline-grid;
+  overflow: hidden;
+}
+
+.dyn-button__stack--icon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.dyn-button__slot {
+  grid-area: 1 / 1;
+  display: block;
+}
+
+.dyn-button__stack--icon .dyn-button__slot {
+  display: grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+}
+
+.dyn-button__slot--in {
+  animation: dyn-swap-in 180ms var(--ease-out-expo) both;
+}
+
+.dyn-button__slot--out {
+  animation: dyn-swap-out 180ms var(--ease-out-expo) both;
+}
+
+@keyframes dyn-swap-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes dyn-swap-out {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+/* Hidden twin measured to drive the width transition — never hit-tested. */
+.dyn-button__measure {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  opacity: 0;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.dyn-button__measure-icon {
+  display: grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dyn-button {
+    transition-duration: 1ms;
+  }
+
+  .dyn-button:active {
+    transform: none;
+  }
+
+  .dyn-button__slot--in,
+  .dyn-button__slot--out {
+    animation-duration: 1ms;
+  }
+}

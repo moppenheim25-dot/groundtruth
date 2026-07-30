@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { ArrowRight } from 'lucide-react';
 import { statlines } from '../../../data/statlines';
 import { NeatBackground } from './NeatBackground';
-import { FlowButton } from '../ui/FlowButton';
+import { DynamicButton } from '../ui/DynamicButton';
 import { useGameProfile } from '../../hooks/useGameProfile';
 import { isCorrect } from '../../lib/statline';
 import { tierForXp } from '../../lib/profile';
@@ -190,7 +191,7 @@ export function Hero() {
                   : `That was ${entry.player}, ${entry.season}.`}
               </p>
               <div className="hero-result-actions">
-                <FlowButton text="Try another" onClick={another} />
+                <DynamicButton variant="secondary" text="Try another" onClick={another} />
                 <a className="hero-result-link" href="#/play">
                   Full game →
                 </a>
@@ -217,8 +218,10 @@ export function Hero() {
             {tier.name} · {profile.xp.toLocaleString()} XP
           </span>
           <span className="glass-pill hero-chip">🏅 {profile.badges.length}/8 badges</span>
-          <FlowButton
+          <DynamicButton
+            variant="primary"
             text="Play StatLine"
+            icon={<ArrowRight size={15} aria-hidden="true" />}
             onClick={() => {
               window.location.hash = '/play';
             }}
