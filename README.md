@@ -33,9 +33,9 @@ how many errors there are:
 
 | Desk | Errors | Drift from truth |
 |---|---|---|
-| Film Room | exactly 2, disclosed | ~33% |
-| Part-time | exactly 2, disclosed | ~21% |
-| Full-time | 1–3, **withheld** | ~13% |
+| Rewrite | exactly 2, disclosed | ~33% |
+| Copy Desk | exactly 2, disclosed | ~21% |
+| Deadline | 1–3, **withheld** | ~12% |
 | Final Edition | 0–3, **withheld** | ~9% |
 
 On Final Edition, roughly a quarter of reports are **completely clean**. Flagging a good
