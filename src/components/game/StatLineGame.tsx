@@ -109,11 +109,15 @@ export function StatLineGame() {
   // Expert drops the house lights. The flag lives on <body> because the page
   // shell (.play-page) is owned by App, not this component — and the whole
   // surface, not just the game, is what changes.
+  //
+  // Endless only: the daily pool is expert-only, so keying off difficulty alone
+  // would make the Daily dark every single day and the effect would stop
+  // reading as a deliberate choice. This way it fires when the player picks it.
   useEffect(() => {
-    if (activeDifficulty !== 'expert') return;
+    if (mode !== 'endless' || difficulty !== 'expert') return;
     document.body.setAttribute('data-intensity', 'expert');
     return () => document.body.removeAttribute('data-intensity');
-  }, [activeDifficulty]);
+  }, [mode, difficulty]);
 
   // Everything that selects a different card identifies a round. Resetting
   // during render rather than in an effect matters: `entry` is a useMemo that

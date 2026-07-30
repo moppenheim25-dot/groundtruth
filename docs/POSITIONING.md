@@ -32,6 +32,6 @@ before the user sees it — verified, corrected, or struck out.
 |---|---|
 | AI agents / tool use | hand-built agentic loop on the Claude API (no framework) |
 | RAG / grounding | answer-from-tools-only + claim-level source tracing |
-| Evaluation | 25-question grounded eval harness, accuracy reported publicly |
+| Evaluation | 16-question grounded eval harness with curl-verified ground truth |
 | Hallucination mitigation | second-pass verifier: verified / corrected / unsupported |
 | Production engineering | typed end-to-end TS, SSE streaming, replay architecture |
