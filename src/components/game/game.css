@@ -22,10 +22,11 @@
 /* -------------------------------- HUD ------------------------------------- */
 .hud {
   margin: 1.8rem 0 1.4rem;
-  padding: 1.1rem 1.3rem;
+  padding: 1.25rem 1.4rem;
   border: 1px solid var(--color-line);
   border-radius: var(--radius-card);
   background: var(--color-bg-raise);
+  box-shadow: var(--shadow-soft);
 }
 
 .hud-row {
@@ -41,17 +42,33 @@
   gap: 0.7rem;
 }
 
+/* Current rank is the headline of this block — biggest, darkest, tightest. */
 .hud-tier-name {
   font-family: var(--font-display);
-  font-size: 1.3rem;
-  letter-spacing: 0.03em;
-  color: var(--color-warm);
+  font-size: 1.5rem;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  color: var(--color-text);
 }
 
 .hud-points {
   font-family: var(--font-mono);
   font-size: 0.82rem;
   color: var(--color-text-dim);
+  font-variant-numeric: tabular-nums;
+  border-radius: var(--radius-pill);
+  padding: 0.1rem 0.4rem;
+  transition:
+    color var(--duration-micro) var(--ease-micro),
+    background-color 500ms var(--ease-out-expo),
+    text-shadow 500ms var(--ease-out-expo);
+}
+
+/* Brief flare when XP lands. */
+.hud-points.glow {
+  color: var(--color-text);
+  background: var(--color-verified-dim);
+  text-shadow: 0 0 14px color-mix(in srgb, var(--color-verified) 45%, transparent);
 }
 
 .hud-streak {
@@ -77,12 +94,28 @@
   color: var(--color-text);
 }
 
-.hud-bar {
+/* Bar + the next rank it's climbing toward, on one baseline. */
+.hud-track {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
   margin-top: 0.9rem;
+}
+
+.hud-bar {
+  flex: 1;
   height: 6px;
   border-radius: var(--radius-pill);
   background: var(--color-surface-2);
   overflow: hidden;
+  box-shadow: inset 0 1px 2px rgba(20, 22, 28, 0.07);
+  transition: box-shadow 500ms var(--ease-out-expo);
+}
+
+.hud-bar.glow {
+  box-shadow:
+    inset 0 1px 2px rgba(20, 22, 28, 0.07),
+    0 0 12px color-mix(in srgb, var(--color-verified) 38%, transparent);
 }
 
 .hud-bar-fill {
@@ -95,10 +128,22 @@
   transition: transform var(--duration-slow) var(--ease-out-expo);
 }
 
+/* The rank ahead — present, but deliberately quiet. */
+.hud-next-tier {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-faint);
+  opacity: 0.75;
+}
+
 .hud-next {
-  margin: 0.5rem 0 0;
+  margin: 0.55rem 0 0;
   font-family: var(--font-mono);
   font-size: 0.72rem;
+  line-height: 1.5;
   color: var(--color-text-faint);
 }
 
@@ -132,7 +177,9 @@
 }
 
 .hud-badge.on:hover {
-  transform: translateY(-2px) scale(1.05);
+  transform: translateY(-3px) scale(1.08);
+  box-shadow: var(--shadow-soft);
+  border-color: var(--color-text-dim);
 }
 
 /* ------------------------------ mode pickers ------------------------------ */
@@ -154,11 +201,28 @@
   font-size: 0.95rem;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  transition: color var(--duration-fast) ease;
+  transition:
+    color var(--duration-micro) var(--ease-micro),
+    background-color var(--duration-micro) var(--ease-micro),
+    transform var(--duration-micro) var(--ease-micro);
+}
+
+.game-mode:hover {
+  color: var(--color-text);
+}
+
+.game-mode:active {
+  transform: scale(var(--press-scale));
+  transition-duration: 90ms;
 }
 
 .game-mode.on {
   background: var(--color-warm);
+  color: #fff;
+  box-shadow: var(--shadow-soft);
+}
+
+.game-mode.on:hover {
   color: #fff;
 }
 
@@ -175,11 +239,24 @@
   border: 1px solid var(--color-line);
   color: var(--color-text-dim);
   font-size: 0.85rem;
-  transition: all var(--duration-fast) ease;
+  transition:
+    color var(--duration-micro) var(--ease-micro),
+    border-color var(--duration-micro) var(--ease-micro),
+    background-color var(--duration-micro) var(--ease-micro),
+    transform var(--duration-micro) var(--ease-micro),
+    box-shadow var(--duration-micro) var(--ease-micro);
 }
 
 .game-chip-btn:hover {
   color: var(--color-text);
+  border-color: var(--color-line-bright);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-soft);
+}
+
+.game-chip-btn:active {
+  transform: scale(var(--press-scale));
+  transition-duration: 90ms;
 }
 
 .game-chip-btn.on {
@@ -205,12 +282,28 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.15rem;
-  padding: 0.7rem 1rem;
-  border-radius: 10px;
+  gap: 0.2rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-module);
   border: 1px solid var(--color-line);
   text-align: left;
-  transition: all var(--duration-fast) ease;
+  transition:
+    color var(--duration-micro) var(--ease-micro),
+    border-color var(--duration-micro) var(--ease-micro),
+    background-color var(--duration-micro) var(--ease-micro),
+    transform var(--duration-micro) var(--ease-micro),
+    box-shadow var(--duration-micro) var(--ease-micro);
+}
+
+.game-diff:hover {
+  border-color: var(--color-line-bright);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-soft);
+}
+
+.game-diff:active {
+  transform: scale(var(--press-scale));
+  transition-duration: 90ms;
 }
 
 .game-diff-label {
@@ -508,42 +601,55 @@
   background: var(--color-bg-raise);
 }
 
+/* The answer to "how did I do today" — the headline of the recap panel. */
 .game-daily-line {
   font-family: var(--font-display);
-  font-size: 1.4rem;
+  font-size: 1.5rem;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
   margin: 0 0 0.5rem;
+  color: var(--color-text);
 }
 
 /* daily-done progress recap */
 .game-recap {
-  padding: 1.4rem;
+  padding: 1.6rem 1.5rem 1.5rem;
   border: 1px solid var(--color-line);
   border-radius: var(--radius-card);
   background: var(--color-bg-raise);
+  box-shadow: var(--shadow-soft);
 }
 
 .game-recap-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 0.7rem;
-  margin: 1rem 0 1.2rem;
+  gap: 0.8rem;
+  margin: 1.2rem 0 1.3rem;
 }
 
+/* Each stat is its own module — own surface, own padding, own lift. */
 .game-recap-stat {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  padding: 0.9rem 1rem;
-  border-radius: 12px;
+  gap: 0.35rem;
+  padding: 1rem 1.05rem;
+  border-radius: var(--radius-module);
   background: var(--color-surface);
   border: 1px solid var(--color-line);
+  box-shadow: var(--shadow-soft);
+}
+
+.game-recap-stat:hover {
+  border-color: var(--color-line-bright);
 }
 
 .game-recap-value {
   font-family: var(--font-display);
-  font-size: 1.5rem;
+  font-size: 1.7rem;
   line-height: 1;
+  letter-spacing: -0.01em;
   color: var(--color-text);
+  font-variant-numeric: tabular-nums;
 }
 
 .game-recap-flame {
@@ -554,16 +660,49 @@
 .game-recap-label {
   font-family: var(--font-mono);
   font-size: 0.62rem;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
+  color: var(--color-text-dim);
+}
+
+/* Third tier — supporting detail, deliberately the quietest thing in the module. */
+.game-recap-sub {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
   color: var(--color-text-faint);
+  opacity: 0.85;
+}
+
+/* Supporting info that fills the panel without adding clutter. */
+.game-recap-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin: 0 0 1.1rem;
+  padding-top: 1rem;
+  border-top: 1px solid color-mix(in srgb, var(--color-line) 70%, transparent);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--color-text-faint);
+}
+
+.game-recap-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+  color: var(--color-text-dim);
 }
 
 .game-recap-next {
   font-family: var(--font-mono);
   font-size: 0.75rem;
   color: var(--color-text-faint);
-  margin: 0 0 1.1rem;
+  margin: 0 0 1.2rem;
 }
 
 .game-daily-streak {

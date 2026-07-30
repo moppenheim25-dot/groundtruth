@@ -255,20 +255,38 @@
   padding: 0.75rem 1.7rem;
   border-radius: var(--radius-pill);
   white-space: nowrap;
+  box-shadow: var(--shadow-soft);
   transition:
-    transform var(--duration-fast) var(--ease-snap),
-    box-shadow var(--duration-fast) ease;
+    transform var(--duration-micro) var(--ease-micro),
+    box-shadow var(--duration-micro) var(--ease-micro);
 }
 
 .hero-guess-go:hover:not(:disabled),
 .hero-cta-primary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 26px -10px rgba(22, 24, 31, 0.5);
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: var(--shadow-raise);
+}
+
+.hero-guess-go:active:not(:disabled),
+.hero-cta-primary:active {
+  transform: scale(var(--press-scale));
+  box-shadow: var(--shadow-soft);
+  transition-duration: 90ms;
 }
 
 .hero-guess-go:disabled {
   opacity: 0.4;
   cursor: default;
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-guess-go:hover:not(:disabled),
+  .hero-cta-primary:hover,
+  .hero-guess-go:active:not(:disabled),
+  .hero-cta-primary:active {
+    transform: none;
+  }
 }
 
 .hero-guess-chips {

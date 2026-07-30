@@ -81,6 +81,46 @@ a {
   transform: none;
 }
 
+/* ---------------------------- micro-interactions --------------------------
+   Shared so hover/press feel identical everywhere. Transform + shadow only,
+   so these stay on the compositor. */
+
+/* Surfaces that lift on hover (stat modules, badges, panels). */
+.lift {
+  transition:
+    transform var(--duration-micro) var(--ease-micro),
+    box-shadow var(--duration-micro) var(--ease-micro),
+    border-color var(--duration-micro) var(--ease-micro);
+}
+
+.lift:hover {
+  transform: translateY(var(--lift-hover));
+  box-shadow: var(--shadow-raise);
+}
+
+/* Icons fade in on mount and nudge on hover of their container. */
+.icon-in {
+  animation: iconFadeIn 420ms var(--ease-out-expo) both;
+  transition: transform var(--duration-micro) var(--ease-micro);
+}
+
+@keyframes iconFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* One press feel for every interactive control. */
+button,
+[role='button'] {
+  cursor: pointer;
+}
+
 @keyframes tickerScroll {
   from {
     transform: translateX(0);
@@ -101,6 +141,12 @@ a {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .lift:hover {
+    transform: none;
+  }
+  .icon-in {
+    animation: none;
+  }
   .rise,
   .reveal {
     animation-duration: 1ms;

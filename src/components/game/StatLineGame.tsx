@@ -6,7 +6,7 @@ import { BadgeToast } from './BadgeToast';
 import { EarnedPoints } from './EarnedPoints';
 import { FlowButton } from '../ui/FlowButton';
 import { useGameProfile } from '../../hooks/useGameProfile';
-import { dateKey, tierForXp } from '../../lib/profile';
+import { BADGES, dateKey, tierForXp } from '../../lib/profile';
 import { isCorrect } from '../../lib/statline';
 import type { Difficulty, Sport, StatLineEntry } from '@shared/types';
 import './game.css';
@@ -202,6 +202,10 @@ export function StatLineGame() {
       : [];
   const revealed = status !== 'playing' || dailyDoneToday;
 
+  // Most recent unlock — badges are appended in the order they're earned.
+  const recentBadge =
+    BADGES.find((b) => b.id === profile.badges[profile.badges.length - 1]) ?? null;
+
   return (
     <section id="game" className="game" aria-label="StatLine guessing game">
       <BadgeToast badges={pendingBadges} onDismiss={dismissBadge} />
@@ -316,26 +320,39 @@ export function StatLineGame() {
                   {profile.lastDailySolved ? '✓ Nailed today’s daily.' : '✕ Missed today’s daily.'}
                 </p>
                 <div className="game-recap-grid">
-                  <div className="game-recap-stat">
+                  <div className="game-recap-stat lift">
                     <span className="game-recap-value">{tierForXp(profile.xp).tier.name}</span>
-                    <span className="game-recap-label">{profile.xp.toLocaleString()} XP · rank</span>
+                    <span className="game-recap-label">Rank</span>
+                    <span className="game-recap-sub">{profile.xp.toLocaleString()} XP</span>
                   </div>
-                  <div className="game-recap-stat">
+                  <div className="game-recap-stat lift">
                     <span className="game-recap-value">
                       {profile.currentStreak}
                       <span className="game-recap-flame">🔥</span>
                     </span>
-                    <span className="game-recap-label">streak · best {profile.bestStreak}</span>
+                    <span className="game-recap-label">Day streak</span>
+                    <span className="game-recap-sub">best {profile.bestStreak}</span>
                   </div>
-                  <div className="game-recap-stat">
+                  <div className="game-recap-stat lift">
                     <span className="game-recap-value">{profile.solved}</span>
-                    <span className="game-recap-label">solved · {profile.played} played</span>
+                    <span className="game-recap-label">Solved</span>
+                    <span className="game-recap-sub">of {profile.played} played</span>
                   </div>
-                  <div className="game-recap-stat">
+                  <div className="game-recap-stat lift">
                     <span className="game-recap-value">{profile.badges.length}/8</span>
-                    <span className="game-recap-label">badges earned</span>
+                    <span className="game-recap-label">Badges</span>
+                    <span className="game-recap-sub">{8 - profile.badges.length} to unlock</span>
                   </div>
                 </div>
+                {recentBadge && (
+                  <p className="game-recap-meta">
+                    Latest unlock
+                    <span className="game-recap-badge">
+                      <span aria-hidden="true">{recentBadge.icon}</span>
+                      {recentBadge.name}
+                    </span>
+                  </p>
+                )}
                 <p className="game-recap-next">Next daily unlocks in {hoursToMidnight()}</p>
                 <FlowButton text="Keep playing — Endless" onClick={() => setMode('endless')} />
               </div>

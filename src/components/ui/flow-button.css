@@ -16,17 +16,30 @@
   font-weight: 600;
   color: var(--color-text);
   cursor: pointer;
-  transition: all 600ms cubic-bezier(0.23, 1, 0.32, 1);
+  box-shadow: var(--shadow-soft);
+  /* The 600ms morph is the component's character; hover feedback (scale +
+     shadow) is split out at 200ms so the press feels immediate. */
+  transition:
+    background-color 600ms cubic-bezier(0.23, 1, 0.32, 1),
+    border-color 600ms cubic-bezier(0.23, 1, 0.32, 1),
+    color 600ms cubic-bezier(0.23, 1, 0.32, 1),
+    border-radius 600ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform var(--duration-micro) var(--ease-micro),
+    box-shadow var(--duration-micro) var(--ease-micro);
 }
 
 .flow-button:hover {
   border-color: transparent;
   color: #fff;
   border-radius: 12px;
+  transform: scale(1.03);
+  box-shadow: var(--shadow-raise);
 }
 
 .flow-button:active {
-  transform: scale(0.95);
+  transform: scale(var(--press-scale));
+  box-shadow: var(--shadow-soft);
+  transition-duration: 90ms;
 }
 
 .flow-button:focus-visible {
@@ -120,5 +133,9 @@
   .flow-button__text,
   .flow-button__circle {
     transition-duration: 1ms;
+  }
+  .flow-button:hover,
+  .flow-button:active {
+    transform: none;
   }
 }
