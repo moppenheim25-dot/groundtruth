@@ -45,7 +45,7 @@
   font-family: var(--font-display);
   font-size: 1.3rem;
   letter-spacing: 0.03em;
-  color: var(--color-verified);
+  color: var(--color-warm);
 }
 
 .hud-points {
@@ -91,7 +91,7 @@
   width: 100%;
   transform-origin: left;
   border-radius: inherit;
-  background: linear-gradient(90deg, #4a4f5b, #b7bcc7);
+  background: linear-gradient(90deg, var(--color-warm), var(--color-warm-soft));
   transition: transform var(--duration-slow) var(--ease-out-expo);
 }
 
@@ -158,8 +158,8 @@
 }
 
 .game-mode.on {
-  background: var(--color-verified);
-  color: var(--color-on-accent);
+  background: var(--color-warm);
+  color: #fff;
 }
 
 .game-picker {
@@ -183,9 +183,9 @@
 }
 
 .game-chip-btn.on {
-  border-color: var(--color-verified);
-  color: var(--color-verified);
-  background: var(--color-verified-dim);
+  border-color: var(--color-warm);
+  color: var(--color-warm);
+  background: var(--color-warm-dim);
 }
 
 .game-chip-btn.timed.on {
@@ -226,17 +226,9 @@
   color: var(--color-text-faint);
 }
 
-.game-diff.easy.on {
-  border-color: var(--color-verified);
-  background: var(--color-verified-dim);
-}
-.game-diff.hard.on {
-  border-color: var(--color-flag);
-  background: var(--color-flag-dim);
-}
-.game-diff.expert.on {
-  border-color: var(--color-killed);
-  background: var(--color-killed-dim);
+.game-diff.on {
+  border-color: var(--color-warm);
+  background: var(--color-warm-dim);
 }
 
 /* ------------------------------- play area -------------------------------- */
@@ -262,8 +254,13 @@
   position: absolute;
   inset: -14% -8%;
   z-index: -1;
-  background: radial-gradient(50% 46% at 50% 42%, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0) 72%);
-  filter: blur(14px);
+  background: radial-gradient(
+    50% 46% at 50% 42%,
+    rgba(255, 255, 255, 0.72),
+    rgba(242, 97, 12, 0.09) 52%,
+    rgba(255, 255, 255, 0) 74%
+  );
+  filter: blur(16px);
   pointer-events: none;
 }
 
@@ -493,6 +490,58 @@
   font-family: var(--font-display);
   font-size: 1.4rem;
   margin: 0 0 0.5rem;
+}
+
+/* daily-done progress recap */
+.game-recap {
+  padding: 1.4rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-bg-raise);
+}
+
+.game-recap-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.7rem;
+  margin: 1rem 0 1.2rem;
+}
+
+.game-recap-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.9rem 1rem;
+  border-radius: 12px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+}
+
+.game-recap-value {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--color-text);
+}
+
+.game-recap-flame {
+  font-size: 0.95rem;
+  margin-left: 0.15rem;
+}
+
+.game-recap-label {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-text-faint);
+}
+
+.game-recap-next {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--color-text-faint);
+  margin: 0 0 1.1rem;
 }
 
 .game-daily-streak {

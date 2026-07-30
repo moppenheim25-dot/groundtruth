@@ -24,6 +24,12 @@
   --color-accent: var(--color-verified);
   --color-on-accent: #ffffff;
 
+  /* single warm accent, pulled from the hero gradient — used sparingly for
+     highlights (XP bar, streak, active/selected states, CTA bloom, card pop) */
+  --color-warm: #f2610c;
+  --color-warm-soft: #ff7a2f;
+  --color-warm-dim: rgba(242, 97, 12, 0.13);
+
   --font-display: 'Anton', 'Arial Narrow', sans-serif;
   --font-body: 'Archivo', system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;

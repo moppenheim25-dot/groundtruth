@@ -5,7 +5,7 @@ import { ProfileHud } from './ProfileHud';
 import { BadgeToast } from './BadgeToast';
 import { FlowButton } from '../ui/FlowButton';
 import { useGameProfile } from '../../hooks/useGameProfile';
-import { dateKey } from '../../lib/profile';
+import { dateKey, tierForXp } from '../../lib/profile';
 import { isCorrect } from '../../lib/statline';
 import type { Difficulty, Sport, StatLineEntry } from '@shared/types';
 import './game.css';
@@ -87,12 +87,18 @@ export function StatLineGame() {
     [difficulty, sport],
   );
 
+  // Daily is one shared, deliberately obscure puzzle — Wordle-style.
+  const dailyPool = useMemo(() => {
+    const expert = statlines.filter((e) => e.difficulty === 'expert');
+    return expert.length > 0 ? expert : statlines;
+  }, []);
+
   const entry: StatLineEntry | null = useMemo(() => {
     if (statlines.length === 0) return null;
-    if (mode === 'daily') return statlines[dayNumber() % statlines.length];
+    if (mode === 'daily') return dailyPool[dayNumber() % dailyPool.length];
     if (endlessPool.length === 0) return null;
     return endlessPool[((dayNumber() % endlessPool.length) + cursor) % endlessPool.length];
-  }, [mode, endlessPool, cursor]);
+  }, [mode, endlessPool, cursor, dailyPool]);
 
   const dailyDoneToday = mode === 'daily' && profile.lastDailyDate === todayKey && status === 'playing';
   const activeDifficulty = mode === 'daily' && entry ? entry.difficulty : difficulty;
@@ -303,21 +309,41 @@ export function StatLineGame() {
 
           <div className="game-panel">
             {dailyDoneToday ? (
-              <div className="game-daily-done">
+              <div className="game-recap">
                 <p className="game-daily-line">
                   {profile.lastDailySolved ? '✓ Nailed today’s daily.' : '✕ Missed today’s daily.'}
                 </p>
-                <p className="game-daily-streak">
-                  <span className="hud-flame lit">🔥</span> {profile.currentStreak}-day streak ·
-                  next card in {hoursToMidnight()}
-                </p>
+                <div className="game-recap-grid">
+                  <div className="game-recap-stat">
+                    <span className="game-recap-value">{tierForXp(profile.xp).tier.name}</span>
+                    <span className="game-recap-label">{profile.xp.toLocaleString()} XP · rank</span>
+                  </div>
+                  <div className="game-recap-stat">
+                    <span className="game-recap-value">
+                      {profile.currentStreak}
+                      <span className="game-recap-flame">🔥</span>
+                    </span>
+                    <span className="game-recap-label">streak · best {profile.bestStreak}</span>
+                  </div>
+                  <div className="game-recap-stat">
+                    <span className="game-recap-value">{profile.solved}</span>
+                    <span className="game-recap-label">solved · {profile.played} played</span>
+                  </div>
+                  <div className="game-recap-stat">
+                    <span className="game-recap-value">{profile.badges.length}/8</span>
+                    <span className="game-recap-label">badges earned</span>
+                  </div>
+                </div>
+                <p className="game-recap-next">Next daily unlocks in {hoursToMidnight()}</p>
                 <FlowButton text="Keep playing — Endless" onClick={() => setMode('endless')} />
               </div>
             ) : (
               <>
                 <p className="game-worth label">
-                  {mode === 'daily' ? 'Daily card' : `${diffMeta.label}${isTimed ? ' · Timed' : ''}`} ·{' '}
-                  worth up to {Math.round(diffMeta.points * GUESS_MULTIPLIER[0])}
+                  {mode === 'daily'
+                    ? `Daily · ${diffMeta.label}`
+                    : `${diffMeta.label}${isTimed ? ' · Timed' : ''}`}{' '}
+                  · worth up to {Math.round(diffMeta.points * GUESS_MULTIPLIER[0])}
                   {isTimed ? '+' : ''} pts
                 </p>
 

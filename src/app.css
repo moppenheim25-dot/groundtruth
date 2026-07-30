@@ -7,7 +7,7 @@
   flex-direction: column;
   background:
     radial-gradient(60% 40% at 50% 0%, #ffffff, transparent 70%),
-    linear-gradient(180deg, #eef0f4, #e2e5ec);
+    linear-gradient(180deg, #efece9, #e3ddd8);
 }
 
 /* warm ambient wash echoing the header gradient, so the body isn't flat white */
@@ -17,10 +17,10 @@
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(34% 40% at 82% 10%, rgba(255, 138, 60, 0.1), transparent 62%),
-    radial-gradient(40% 46% at 12% 74%, rgba(139, 106, 230, 0.1), transparent 64%),
-    radial-gradient(30% 34% at 62% 98%, rgba(255, 103, 0, 0.07), transparent 60%);
-  filter: blur(30px);
+    radial-gradient(36% 42% at 84% 8%, rgba(255, 122, 47, 0.18), transparent 62%),
+    radial-gradient(42% 48% at 10% 72%, rgba(139, 106, 230, 0.15), transparent 64%),
+    radial-gradient(32% 36% at 64% 100%, rgba(242, 97, 12, 0.12), transparent 60%);
+  filter: blur(34px);
   animation: playDrift 26s ease-in-out infinite alternate;
 }
 
