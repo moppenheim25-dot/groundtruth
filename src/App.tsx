@@ -49,6 +49,7 @@ function useHashRoute(): string {
 function PlayPage() {
   return (
     <div className="play-page">
+      <div className="play-aura" aria-hidden="true" />
       <header className="play-header">
         <NeatBackground />
         <div className="play-header-fade" aria-hidden="true" />

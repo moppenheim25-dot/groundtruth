@@ -199,7 +199,7 @@ export function StatLineGame() {
     <section id="game" className="game" aria-label="StatLine guessing game">
       <BadgeToast badges={pendingBadges} onDismiss={dismissBadge} />
 
-      <div className="game-head">
+      <div className="game-head rise" style={{ animationDelay: '40ms' }}>
         <h2>StatLine</h2>
         <p className="game-sub">
           One season. One player. Four guesses. Every number was pulled from ESPN at build time —
@@ -279,7 +279,7 @@ export function StatLineGame() {
       {!entry ? (
         <p className="game-sub">No cards for this combination — try another mode.</p>
       ) : (
-        <div className="game-play">
+        <div className="game-play rise" style={{ animationDelay: '160ms' }}>
           <div className="game-card-col">
             <StatCard
               sport={entry.sport}

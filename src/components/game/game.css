@@ -249,10 +249,22 @@
 }
 
 .game-card-col {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 1rem;
+}
+
+/* soft spotlight so the card lifts off the ambient wash */
+.game-card-col::before {
+  content: '';
+  position: absolute;
+  inset: -14% -8%;
+  z-index: -1;
+  background: radial-gradient(50% 46% at 50% 42%, rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0) 72%);
+  filter: blur(14px);
+  pointer-events: none;
 }
 
 .game-timer {
