@@ -24,17 +24,6 @@
   --color-accent: var(--color-verified);
   --color-on-accent: #ffffff;
 
-  /* polished-steel gradient for shiny display type */
-  --chrome-gradient: linear-gradient(
-    176deg,
-    #b4bac6 0%,
-    #f2f4f8 17%,
-    #6c7280 41%,
-    #c0c5cf 57%,
-    #4a4f5b 78%,
-    #d2d6de 100%
-  );
-
   --font-display: 'Anton', 'Arial Narrow', sans-serif;
   --font-body: 'Archivo', system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;

@@ -133,7 +133,7 @@ export function Hero() {
           <div className="hero-stats" key={entry.id}>
             {entry.line.slice(0, 5).map((c, i) => (
               <div className="hero-stat" style={{ animationDelay: `${i * 70}ms` }} key={c.label}>
-                <span className="hero-stat-value chrome">{c.value}</span>
+                <span className="hero-stat-value">{c.value}</span>
                 <span className="hero-stat-label">{c.label}</span>
               </div>
             ))}
@@ -141,7 +141,7 @@ export function Hero() {
 
           <div className="hero-reveal-name" aria-live="polite">
             {revealed ? (
-              <span className="chrome">
+              <span>
                 {status === 'won' ? '✓ ' : ''}
                 {entry.player}
               </span>

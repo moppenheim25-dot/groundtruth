@@ -50,7 +50,7 @@ function PlayPage() {
     <div className="play-page">
       <nav className="play-nav" aria-label="Game navigation">
         <a className="play-back" href="#/">
-          ← Ground<em className="chrome">Truth</em>
+          ← Ground<em>Truth</em>
         </a>
         <span className="label">StatLine</span>
       </nav>
@@ -73,7 +73,7 @@ function LandingPage() {
         <section id="engine" className="engine-intro" aria-label="The engine behind the game">
           <Reveal>
             <span className="label">The engine</span>
-            <h2 className="chrome">The game is fun. The reason to trust it is the AI underneath.</h2>
+            <h2>The game is fun. The reason to trust it is the AI underneath.</h2>
           </Reveal>
           <Reveal delay={120}>
             <p>
@@ -105,7 +105,7 @@ function LandingPage() {
             {METHOD_STEPS.map((s, i) => (
               <Reveal key={s.n} delay={i * 90}>
                 <article className="method-card glass-card">
-                  <span className="method-num chrome">{s.n}</span>
+                  <span className="method-num">{s.n}</span>
                   <h3>{s.title}</h3>
                   <p>{s.body}</p>
                 </article>
@@ -116,7 +116,7 @@ function LandingPage() {
 
         <section id="eval" className="evalband" aria-label="Evaluation">
           <Reveal className="evalband-inner">
-            <h2 className="chrome">Graded in public</h2>
+            <h2>Graded in public</h2>
             <p>
               Every expected answer was verified against a real sports API before the harness ever
               ran. Accuracy lands in <code>eval/results.json</code> — checked into the repo, not a

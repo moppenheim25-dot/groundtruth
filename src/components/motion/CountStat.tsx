@@ -7,7 +7,7 @@ interface CountStatProps {
   suffix?: string;
 }
 
-/** A big chrome number that counts up when it scrolls into view. */
+/** A big number that counts up when it scrolls into view. */
 export function CountStat({ value, label, suffix = '' }: CountStatProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [run, setRun] = useState(false);
@@ -36,7 +36,7 @@ export function CountStat({ value, label, suffix = '' }: CountStatProps) {
 
   return (
     <div ref={ref} className="countstat">
-      <span className="countstat-value chrome">
+      <span className="countstat-value">
         {shown}
         {suffix}
       </span>

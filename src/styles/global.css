@@ -47,27 +47,6 @@ a {
   color: var(--color-on-accent);
 }
 
-/* --------------------------- shiny chrome type ---------------------------- */
-.chrome {
-  background: var(--chrome-gradient);
-  background-size: 100% 220%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.65))
-    drop-shadow(0 3px 8px rgba(20, 26, 45, 0.18));
-  animation: chromeSheen 7s ease-in-out infinite alternate;
-}
-
-@keyframes chromeSheen {
-  from {
-    background-position: 0 0;
-  }
-  to {
-    background-position: 0 100%;
-  }
-}
-
 /* ------------------------------ entrance motion --------------------------- */
 @keyframes blurFadeUp {
   from {
@@ -129,9 +108,6 @@ a {
     transition-duration: 1ms;
     opacity: 1;
     transform: none;
-  }
-  .chrome {
-    animation: none;
   }
   * {
     animation-duration: 0.001s !important;
