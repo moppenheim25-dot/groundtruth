@@ -3,5 +3,11 @@ dist/
 eval/results.json
 .DS_Store
 
+# Never commit an Anthropic key. `npm run record` / `npm run eval` read it from
+# the environment, and this repo is public.
+.env
+.env.*
+!.env.example
+
 # TypeScript incremental build caches
 *.tsbuildinfo
