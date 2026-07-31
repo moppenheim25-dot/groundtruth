@@ -175,7 +175,28 @@ body:is([data-intensity='expert'], [data-intensity='final-edition']) .play-aura 
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 0.75rem;
   padding: 1.7rem var(--space-gutter);
+}
+
+/* Below ~560px the wordmark and the two mode pills exceed the row, and because
+   .play-header clips overflow the collision showed up as "← GROUND / TRUTH"
+   wrapping *through* the pills rather than as a scrollbar. Give the switcher
+   its own row and stop the wordmark breaking mid-word. */
+@media (max-width: 560px) {
+  .play-nav {
+    flex-wrap: wrap;
+    padding-top: 1.2rem;
+    padding-bottom: 1.2rem;
+  }
+
+  .play-back {
+    white-space: nowrap;
+  }
+
+  .play-modes {
+    width: 100%;
+  }
 }
 
 .play-nav .label {

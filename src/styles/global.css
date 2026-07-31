@@ -121,6 +121,40 @@ button,
   cursor: pointer;
 }
 
+/* ---------------------------- touch target sizes --------------------------
+   Several controls are sized for mouse density and land at 28–43px, under the
+   44px minimum (WCAG 2.2 §2.5.8, iOS HIG). Scoped to coarse pointers so touch
+   devices get a comfortable target while desktop keeps its tighter rhythm.
+
+   Inline links inside prose are deliberately excluded — §2.5.8 exempts targets
+   "in a sentence or block of text", and padding them would wreck the line box. */
+@media (pointer: coarse), (max-width: 720px) {
+  .play-back,
+  .play-mode,
+  .game-mode,
+  .rl-mode,
+  .game-chip-btn,
+  .hero-nav-cta,
+  .flow-button,
+  .hero-guess-go,
+  .hero-cta-primary {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* The mode switchers wrap their controls, so the rail has to grow with them. */
+  .play-modes,
+  .game-modes,
+  .rl-modes {
+    align-items: center;
+  }
+}
+/* Both conditions matter: `pointer: coarse` catches phones and tablets at any
+   width, `max-width` catches a narrow desktop window (and is what makes this
+   verifiable in a resized frame). */
+
 @keyframes tickerScroll {
   from {
     transform: translateX(0);
