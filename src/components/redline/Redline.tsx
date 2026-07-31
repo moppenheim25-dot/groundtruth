@@ -313,6 +313,13 @@ export function Redline() {
           </article>
 
           <aside className="rl-panel">
+            {/* Mounted for the whole round so the sign-off outcome is announced;
+                the verdict is otherwise conveyed by colour and struck text. */}
+            <p className="sr-only" role="status">
+              {verdict
+                ? `Signed off. ${verdict.caught.length} of ${alteredCount} planted errors caught, ${verdict.missed.length} missed, ${verdict.falseFlags.length} false flags. Credibility ${verdict.delta >= 0 ? 'up' : 'down'} ${Math.abs(verdict.delta)}.`
+                : ''}
+            </p>
             {!verdict ? (
               <>
                 <p className="rl-panel-worth label">

@@ -336,6 +336,16 @@ export function StatLineGame() {
           </div>
 
           <div className="game-panel">
+            {/* Always mounted: a live region only announces changes that happen
+                while it is already in the DOM. The round outcome is otherwise
+                conveyed purely visually (card flip, grade, colour). */}
+            <p className="sr-only" role="status">
+              {status === 'won'
+                ? `Correct. ${entry.player}, ${entry.season}. Grade ${grade}. ${earned} points.`
+                : status === 'lost'
+                  ? `Out of guesses. It was ${entry.player}, ${entry.season}.`
+                  : ''}
+            </p>
             {dailyDoneToday ? (
               <div className="game-recap">
                 <p className="game-daily-line">

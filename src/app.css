@@ -34,10 +34,20 @@
   }
 }
 
+.play-page .play-main,
 .play-page .game,
 .play-page .footer {
   position: relative;
   z-index: 1;
+}
+
+/* The <main> landmark is now the flex child, so it has to carry the growth or
+   .game inside it stops filling the viewport. */
+.play-page .play-main {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -67,7 +77,9 @@ body:is([data-intensity='expert'], [data-intensity='final-edition']) .play-page 
 
   --color-text: #eef1f6;
   --color-text-dim: #a8b0bd;
-  --color-text-faint: #767e8c;
+  /* #767e8c landed at ~4.1–4.3:1 on these dark surfaces — just under AA.
+     Lifted to clear 4.5:1 against #0d0f13 through #212630. */
+  --color-text-faint: #8b93a1;
 
   /* Accent inverts so filled buttons stay legible: light pill, dark label. */
   --color-verified: #eef1f6;
@@ -101,6 +113,19 @@ body[data-intensity='expert'] .card-scene {
   /* Same reason as above — makes the card a self-contained light island so any
      text that doesn't set its own colour stays ink rather than inheriting the
      page's light type onto white stock. */
+  color: var(--color-text);
+}
+
+/* The header keeps its cream + gradient background in every theme, so it must
+   keep ink type too. Without this the tokens invert underneath it and the back
+   link and active pill render near-white on cream — about 1.04:1, i.e. invisible.
+   Same fix as .card-scene: re-pin the tokens AND `color` for a light island. */
+body:is([data-intensity='expert'], [data-intensity='final-edition']) .play-header {
+  --color-text: #14161c;
+  --color-text-dim: #4c5260;
+  --color-text-faint: #646b78;
+  --color-verified: #16181f;
+  --color-on-accent: #ffffff;
   color: var(--color-text);
 }
 

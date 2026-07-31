@@ -81,7 +81,7 @@ function PlatformPage({ label, children }: { label: string; children: ReactNode 
           </span>
         </nav>
       </header>
-      {children}
+      <main className="play-main">{children}</main>
       <footer className="footer">
         <p>
           Every stat line fetched from ESPN at build time — never hand-typed. Built by{' '}

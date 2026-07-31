@@ -11,7 +11,10 @@
 
   --color-text: #14161c;
   --color-text-dim: #4c5260;
-  --color-text-faint: #868d9b;
+  /* Was #868d9b, which read at only ~3.0–3.3:1 on our light surfaces and failed
+     WCAG AA (4.5:1) everywhere it was used for labels and captions. Darkened to
+     clear 4.5:1 on #fff through #eceff4 while staying visibly the quiet tier. */
+  --color-text-faint: #646b78;
 
   /* verified = ink (also the primary action); corrected = mid steel;
      struck = light steel (the strikethrough carries the meaning). */

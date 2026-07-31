@@ -65,8 +65,9 @@
   font: inherit;
 }
 
-.console-live-input:focus {
-  outline: none;
+.console-live-input:focus-visible {
+  outline: 2px solid var(--color-verified);
+  outline-offset: 2px;
   border-color: var(--color-verified);
 }
 
