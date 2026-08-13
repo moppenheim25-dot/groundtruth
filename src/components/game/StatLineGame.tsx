@@ -386,7 +386,11 @@ export function StatLineGame() {
                   </p>
                 )}
                 <p className="game-recap-next">Next daily unlocks in {hoursToMidnight()}</p>
-                <FlowButton text="Keep playing — Endless" onClick={() => setMode('endless')} />
+                <FlowButton
+                  variant="filled"
+                  text="Keep playing — Endless"
+                  onClick={() => setMode('endless')}
+                />
               </div>
             ) : (
               <>
@@ -455,7 +459,9 @@ export function StatLineGame() {
                     </p>
                     <div className="game-result-actions">
                       <FlowButton text={copied ? 'Copied ✓' : 'Share result'} onClick={share} />
-                      {mode === 'endless' && <FlowButton text="Next card" onClick={next} />}
+                      {mode === 'endless' && (
+                        <FlowButton variant="filled" text="Next card" onClick={next} />
+                      )}
                       {mode === 'daily' && (
                         <FlowButton
                           variant="filled"
